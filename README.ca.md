@@ -291,10 +291,12 @@ seva entrada a `.claude-plugin/marketplace.json`; un plugin nou s'hi afegeix.
    el que fa el plugin, actualitza també `<plugin>/README.md`: només
    s'instal·la la carpeta del plugin, i per tant és el README que Claude Code
    mostra del plugin instal·lat.
-4. Obre un pull request. El workflow `plugin` valida el marketplace i tots els
-   plugins que llista (també amb les comprovacions del directori de plugins),
-   en passa els tests i falla si un plugin ha canviat sense una versió nova i la
-   seva entrada al CHANGELOG (un plugin nou només necessita l'entrada).
+4. Obre un pull request. El workflow `plugin` comprova el Markdown
+   (`node scripts/check-docs.mjs`: enllaços i anchors, i que els dos README
+   vagin a la par), valida el marketplace i tots els plugins que llista (també
+   amb les comprovacions del directori de plugins), en passa els tests i falla
+   si un plugin ha canviat sense una versió nova i la seva entrada al CHANGELOG
+   (un plugin nou només necessita l'entrada).
 5. Fes-ne el merge. El workflow etiqueta cada versió nova
    `<plugin>--v<versió>`, i el directori de plugins l'agafa de `main` tot sol.
 
