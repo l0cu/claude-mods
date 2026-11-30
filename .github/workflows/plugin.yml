@@ -33,6 +33,11 @@ jobs:
         with:
           node-version: 22
 
+      # Links and anchors, plugin READMEs that stay inside their folder, and the two READMEs in
+      # step. The same check runs after each Markdown edit through a Claude Code hook.
+      - name: Check the Markdown
+        run: node scripts/check-docs.mjs
+
       - name: Install Claude Code
         run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
 
