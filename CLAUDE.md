@@ -4,17 +4,43 @@ A Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) with two pl
 its own folder: `usage/` and `e2e-progress/`. What they do, and how a version is released, is in
 [README.md](README.md).
 
-Talk to the user in Catalan. Code, commits, pull requests and the English docs stay in English.
+Talk to the user in Catalan. Code, commits, pull requests and the English docs stay in English;
+[README.ca.md](README.ca.md) is the Catalan translation of README.md and says the same.
+
+## Order of work
+
+1. **A branch** from an up-to-date `main`, before touching any file.
+2. **A plan before code** for anything beyond a one-line fix: the files and what changes in
+   each, as a list of tasks. Wait for the user's explicit approval (Claude Code: plan mode, or the
+   plan in a message).
+3. **Every task, one after another.** Once the plan is approved, implement, verify and commit
+   each task (one commit per task, without asking), without stopping between them.
+   - **Stop and say so** when something found on the way would change the approach or a task.
+     Never adjust a task quietly.
+   - **Stop and ask** at any doubt the plan does not settle. Never guess what the user wants.
+4. **A summary, then the pull request.** Show the commits, what changed, what was found and what
+   was not verified, and ask for an explicit ok. Only then push and open the pull request; with
+   the ok, chain the steps of *Pull requests* without asking again.
 
 ## Pull requests
 
 - `main` is protected: every change reaches it through a pull request whose `check` job
-  passes. Work on a branch from an up-to-date `main`.
+  passes.
 - A change in a plugin's folder raises `version` in `<plugin>/.claude-plugin/plugin.json` and
   adds a `## <plugin> <version>` section to `CHANGELOG.md`; CI fails the pull request otherwise.
   A new plugin is listed in `marketplace.json` and needs only its CHANGELOG section.
 - This repository commits as GitHub's noreply address (`user.email` in `.git/config`); never
-  change it, nor the global git configuration.
+  change it, nor the global git configuration. A commit Claude writes ends with its
+  `Co-Authored-By` trailer.
+- **Before opening one**, whatever it touches: `node scripts/check-docs.mjs` green,
+  `claude plugin test <plugin>` green for each plugin whose folder changed, and the branch's
+  diff through the [`harness-reviewer`](.claude/agents/harness-reviewer.md) subagent. Fix its
+  groups 1 and 2 in the branch; take groups 3 and 4 to the user.
+- **Before the first push**: `git fetch origin main` and `git log --oneline HEAD..origin/main`.
+  If main moved, rebase onto it (`--force-with-lease` if the branch was pushed); on a conflict,
+  abort and let the user decide. Never merge `main` into a branch.
+- Open it with `gh pr create`, following
+  [`.github/pull_request_template.md`](.github/pull_request_template.md).
 - **Watch each pull request once it is open**, without being asked:
   `node scripts/pr-watch.mjs <n>`, started right after `gh pr create` and followed as an event
   stream (Claude Code: the `Monitor` tool, started again with the same command each time it
@@ -27,3 +53,39 @@ Talk to the user in Catalan. Code, commits, pull requests and the English docs s
   - `ERROR` (5 `gh` errors in a row) or `TIMEOUT` (12 h): say so; start it again after an
     `ERROR` once its cause is fixed, never after `MERGED`, `CLOSED` or `TIMEOUT`.
 - The user merges on GitHub. Never merge a pull request yourself.
+
+## CI
+
+- `.github/workflows/plugin.yml` checks the Markdown, then validates and tests every plugin.
+  **Never weaken a check to make it pass**: a step turned off or a rule relaxed is the user's
+  decision.
+- **Every action is pinned to a full commit SHA**, its version in a comment
+  (`uses: actions/checkout@<sha> # v5.1.0`): a tag can be moved to other code. To update one,
+  read the release notes, get the tag's commit both with `gh api repos/<owner>/<action>/commits/<tag> -q .sha`
+  and with `git ls-remote --tags https://github.com/<owner>/<action> "refs/tags/<tag>^{}"`
+  (they must agree), and change every `uses:` of that action in one commit.
+
+## Harness
+
+Claude Code hooks in `.claude/settings.json`, each script in `scripts/` with what it does in
+its header:
+
+- `claude-guard.mjs` refuses `git commit` and `git push` on `main`, a push to `main` (a
+  refspec to it, `--all`, `--mirror`, or a bare push whose upstream is `main`), and
+  `gh pr merge`. Text in quotes, a heredoc or a here-string is not read as a command.
+- `claude-post-edit.mjs` runs `check-docs.mjs` after each edit of a Markdown file.
+- `claude-session-start.mjs` (startup and `/clear`) writes where the last session left off.
+  **Your first reply** in a new session begins with a few lines in Catalan from it: the branch
+  and uncommitted changes, the open pull requests and their checks, and any plugin whose
+  installed version is not the one on main. Then answer the user's message.
+- `claude-after-compact.mjs` writes this file and git's state back after a compaction.
+
+## Sessions
+
+- **At a natural break**, say it is a good moment to open a new session: right after a
+  `post-merge`, after a plan is approved and before its first task, before unrelated work, or
+  when the context is large. Not mid-task with uncommitted changes. Before saying so, make sure
+  the next session needs nothing from this one (the plan committed, what the repository does not
+  hold in memory), and give the sentence to start it with.
+- **When the user corrects how you work**, propose the rule for this file and show the diff
+  before applying it.
