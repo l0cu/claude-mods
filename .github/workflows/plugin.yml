@@ -7,6 +7,9 @@
 # The plugins are the ones .claude-plugin/marketplace.json lists, each in the
 # folder its `source` names. One `check` job goes through them all: it is the
 # check main's protection requires, under that name.
+#
+# Each action is pinned to the full SHA of its commit, with its version in a comment: a tag can
+# be moved to other code (CLAUDE.md, "CI").
 name: plugin
 
 on:
@@ -25,11 +28,14 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
+          # Third-party code runs in this job (Claude Code, the plugins' tests): the token does
+          # not stay in .git/config.
+          persist-credentials: false
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
 
@@ -107,7 +113,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v5
+      # It keeps its credentials: this job pushes the tags.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
 
