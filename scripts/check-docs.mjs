@@ -12,9 +12,10 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
-// Folders that are not the repository's own documents: dependencies, regenerated types, git, and
-// the whole checkouts Claude Code's agents make under .claude/worktrees/.
-const SKIP = new Set(['.git', 'node_modules', 'types', '.claude/worktrees']);
+// Folders that are not the repository's own documents: git, dependencies, the types the engine
+// regenerates in a .claude-plugin/types/ folder (ignored by .gitignore), and the whole checkouts
+// Claude Code's agents make under .claude/worktrees/.
+const SKIP = (file, name) => name === '.git' || name === 'node_modules' || /(^|\/)\.claude-plugin\/types$/.test(file) || file === '.claude/worktrees';
 const TRANSLATIONS = [['README.md', 'README.ca.md']];
 
 const errors = [];
@@ -23,7 +24,7 @@ const errors = [];
 function listMd(dir = '') {
   return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((d) => {
     const file = dir ? `${dir}/${d.name}` : d.name;
-    if (d.isDirectory()) return SKIP.has(d.name) || SKIP.has(file) ? [] : listMd(file);
+    if (d.isDirectory()) return SKIP(file, d.name) ? [] : listMd(file);
     return d.isFile() && d.name.endsWith('.md') ? [file] : [];
   });
 }

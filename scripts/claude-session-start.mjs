@@ -1,9 +1,9 @@
 // Claude Code SessionStart hook, matchers "startup" and "clear" (.claude/settings.json): writes
 // where the last session left off, the open pull requests and their checks, and each plugin's
 // version on main against what this machine's Claude Code has installed. Stdout becomes the
-// agent's context; its first reply turns it into a short summary for the user (CLAUDE.md, "At
-// the start of a session"). Reads GitHub through the user's own `gh`; without it, or offline, it
-// says so. Always exits 0.
+// agent's context; its first reply turns it into a short summary for the user (CLAUDE.md,
+// "Harness"). Reads GitHub through the user's own `gh`; without it, or offline, it says so.
+// Always exits 0.
 // Ported from Batusaki/batusaki-website's scripts/claude-session-start.mjs, without its issues,
 // board and notifications: this repository has none of them.
 
@@ -95,7 +95,7 @@ const versions = (marketplace?.plugins ?? []).map((p) => {
 parts.push({ title: 'Plugins', body: indent(versions) });
 
 const INTRO = `Session start. Your first reply to the user (in Catalan, a few lines) begins with the summary
-of CLAUDE.md, "At the start of a session": where we left off, the open pull requests and their
+of CLAUDE.md, "Harness": where we left off, the open pull requests and their
 checks, and any plugin whose installed version is not the one on main. Then answer their message.
 `;
 process.stdout.write(compose(INTRO, [...parts, gitPart(root)]));

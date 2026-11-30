@@ -30,10 +30,12 @@ Talk to the user in Catalan. Code, commits, pull requests and the English docs s
   adds a `## <plugin> <version>` section to `CHANGELOG.md`; CI fails the pull request otherwise.
   A new plugin is listed in `marketplace.json` and needs only its CHANGELOG section.
 - This repository commits as GitHub's noreply address (`user.email` in `.git/config`); never
-  change it, nor the global git configuration.
-- **Before opening one**, whatever it touches: `node scripts/check-docs.mjs` green, and the
-  branch's diff through the [`harness-reviewer`](.claude/agents/harness-reviewer.md) subagent.
-  Fix its groups 1 and 2 in the branch; take groups 3 and 4 to the user.
+  change it, nor the global git configuration. A commit Claude writes ends with its
+  `Co-Authored-By` trailer.
+- **Before opening one**, whatever it touches: `node scripts/check-docs.mjs` green,
+  `claude plugin test <plugin>` green for each plugin whose folder changed, and the branch's
+  diff through the [`harness-reviewer`](.claude/agents/harness-reviewer.md) subagent. Fix its
+  groups 1 and 2 in the branch; take groups 3 and 4 to the user.
 - **Before the first push**: `git fetch origin main` and `git log --oneline HEAD..origin/main`.
   If main moved, rebase onto it (`--force-with-lease` if the branch was pushed); on a conflict,
   abort and let the user decide. Never merge `main` into a branch.
@@ -68,8 +70,9 @@ Talk to the user in Catalan. Code, commits, pull requests and the English docs s
 Claude Code hooks in `.claude/settings.json`, each script in `scripts/` with what it does in
 its header:
 
-- `claude-guard.mjs` refuses `git commit` and `git push` on `main`, a push to `main`, and
-  `gh pr merge`.
+- `claude-guard.mjs` refuses `git commit` and `git push` on `main`, a push to `main` (a
+  refspec to it, `--all`, `--mirror`, or a bare push whose upstream is `main`), and
+  `gh pr merge`. Text in quotes, a heredoc or a here-string is not read as a command.
 - `claude-post-edit.mjs` runs `check-docs.mjs` after each edit of a Markdown file.
 - `claude-session-start.mjs` (startup and `/clear`) writes where the last session left off.
   **Your first reply** in a new session begins with a few lines in Catalan from it: the branch
