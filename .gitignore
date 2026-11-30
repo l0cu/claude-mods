@@ -3,3 +3,6 @@
 **/.claude-plugin/types/
 node_modules/
 *.zip
+# Claude Code: each person's own permissions, and the worktrees its agents check out.
+.claude/settings.local.json
+.claude/worktrees/
