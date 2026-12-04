@@ -1,0 +1,302 @@
+import { atom, read, update } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
+
+import type { PullRequest, PullRequestState } from '../types'
+
+// Change the tag when PullRequest's fields change: it declines what an earlier
+// version stored, which outlives a reload.
+const prAtom = atom({ plugin: 'pr-status', key: 'pr' } as const, null, {
+  shape: 'pr-1',
+})
+
+// An open or draft pull request on GitHub is asked again this often, so the
+// badge turns merged or closed when that happens on the website.
+const REFRESH_MS = 2 * 60_000
+const GH_TIMEOUT_MS = 10_000
+const GIT_TIMEOUT_MS = 5_000
+
+const GITHUB_URL = /https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/(\d+)/g
+const GITLAB_URL = /https:\/\/[\w.-]+(?:\/[\w.-]+)+?\/-\/merge_requests\/(\d+)/g
+
+// Commands whose output may hold the link of the pull or merge request they
+// made: `gh pr create`, `glab mr create`, and `git push`, which GitLab answers
+// with the merge request's link when it makes one (`-o merge_request.create`)
+// or the branch has one.
+const CREATES = /\b(?:gh\s+pr\s+create|glab\s+mr\s+create|git\s+push)\b/
+// Commands after which the folder's branch may be another one, or the pull
+// request in another state (`gh pr ready`, `gh pr merge`, `gh pr close`).
+const MAY_MOVE = /\b(?:git|gh|glab|cd|Set-Location|Push-Location|Pop-Location)\b/
+const CHANGES_PR = /\bgh\s+pr\b/
+
+type Link = Pick<PullRequest, 'host' | 'number' | 'url'>
+
+// The last pull or merge request link in a command's output.
+function lastLink(text: string): Link | null {
+  let found: (Link & { at: number }) | null = null
+
+  for (const [pattern, host] of [
+    [GITHUB_URL, 'github'],
+    [GITLAB_URL, 'gitlab'],
+  ] as const) {
+    for (const match of text.matchAll(pattern)) {
+      const at = match.index ?? 0
+
+      if (found === null || at > found.at) {
+        found = { host, number: Number(match[1]), url: match[0], at }
+      }
+    }
+  }
+
+  return found && { host: found.host, number: found.number, url: found.url }
+}
+
+type GhPr = { number: number; url: string; state: PullRequestState }
+
+// `gh pr view`, for the folder's branch or for one pull request. null: gh
+// answered that the branch has none. undefined: gh could not tell (not
+// installed, signed out, offline, or a folder whose remote is not GitHub's).
+async function ghView($: EngineInterface, target?: string): Promise<GhPr | null | undefined> {
+  const argv = ['gh', 'pr', 'view', ...(target ? [target] : []), '--json', 'number,url,state,isDraft']
+  let ran
+
+  try {
+    ran = await $.process.run(argv, { timeoutMs: GH_TIMEOUT_MS })
+  } catch {
+    return undefined
+  }
+
+  if (ran.exitCode !== 0) {
+    return /no pull requests? found/i.test(ran.stderr) ? null : undefined
+  }
+
+  try {
+    const pr = JSON.parse(ran.stdout) as { number?: unknown; url?: unknown; state?: unknown; isDraft?: unknown }
+
+    if (typeof pr.number !== 'number' || typeof pr.url !== 'string') {
+      return undefined
+    }
+
+    const state: PullRequestState =
+      pr.state === 'MERGED' ? 'merged' : pr.state === 'CLOSED' ? 'closed' : pr.isDraft === true ? 'draft' : 'open'
+
+    return { number: pr.number, url: pr.url, state }
+  } catch {
+    return undefined
+  }
+}
+
+// The folder's branch: null on a detached HEAD, undefined outside a git
+// repository or where git did not answer.
+async function branchOf($: EngineInterface): Promise<string | null | undefined> {
+  try {
+    const ran = await $.process.run(['git', 'branch', '--show-current'], { timeoutMs: GIT_TIMEOUT_MS })
+
+    return ran.exitCode === 0 ? ran.stdout.trim() || null : undefined
+  } catch {
+    return undefined
+  }
+}
+
+const isLive = (pr: PullRequest | null) =>
+  pr !== null && pr.host === 'github' && (pr.state === 'open' || pr.state === 'draft')
+
+// The branch the badge was last worked out for. A reload starts it over, and
+// runs session.start again, which works it out anew.
+let branch: string | null | undefined
+
+async function show($: EngineInterface, pr: PullRequest | null) {
+  await update($, prAtom, () => pr)
+}
+
+// The pull request of the folder's branch, as gh knows it. A merge request
+// (or a pull request gh cannot see) stays while its branch is the same.
+async function lookUp($: EngineInterface) {
+  const now = await branchOf($)
+  branch = now
+
+  if (now === undefined || now === null) {
+    await show($, null)
+
+    return
+  }
+
+  const found = await ghView($)
+
+  if (found) {
+    await show($, { host: 'github', ...found, branch: now })
+  } else {
+    const shown = await read($, prAtom)
+    await show($, found === undefined && shown?.branch === now ? shown : null)
+  }
+}
+
+// The state of the pull request shown, asked again; GitLab's stay as made.
+async function refresh($: EngineInterface) {
+  const shown = await read($, prAtom)
+
+  if (shown === null || shown.host !== 'github') {
+    return
+  }
+
+  const found = await ghView($, shown.url)
+
+  if (found) {
+    await show($, { ...shown, state: found.state })
+  }
+}
+
+async function refreshIfLive($: EngineInterface) {
+  if (isLive(await read($, prAtom))) {
+    await refresh($)
+  }
+}
+
+// What a finished Bash or PowerShell command changes: a link in its output
+// is the pull or merge request it made; otherwise the branch, or the state of
+// the pull request shown, may have moved.
+async function follow($: EngineInterface, command: string, output: string) {
+  const link = CREATES.test(command) ? lastLink(output) : null
+
+  if (link) {
+    branch = await branchOf($)
+    const found = link.host === 'github' ? await ghView($, link.url) : undefined
+    const state: PullRequestState = found?.state ?? (/--draft\b/.test(command) ? 'draft' : 'open')
+    await show($, { ...link, state, branch: branch ?? null })
+
+    return
+  }
+
+  if (!MAY_MOVE.test(command)) {
+    return
+  }
+
+  if ((await branchOf($)) !== branch) {
+    await lookUp($)
+  } else if (CHANGES_PR.test(command)) {
+    await refresh($)
+  }
+}
+
+// Waits for a command to finish, follows what it changed, and hands its result
+// on untouched: whatever fails here, the call's result stands.
+async function watch<R extends { deny?: string; text?: string }>(
+  $: EngineInterface,
+  command: string,
+  running: Promise<R>,
+): Promise<R> {
+  const ran = await running
+
+  if (ran.deny === undefined) {
+    try {
+      await follow($, command, ran.text ?? '')
+    } catch {
+      // The badge is a nicety: it is left as it was.
+    }
+  }
+
+  return ran
+}
+
+// GitHub's own icons for a pull request's state (Octicons, 16px, MIT licence:
+// https://github.com/primer/octicons), in the colours of GitHub's state labels,
+// which read on a light and a dark background alike.
+const ICONS: Record<PullRequestState, { color: string; path: string }> = {
+  open: {
+    color: '#1f883d',
+    path: 'M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z',
+  },
+  draft: {
+    color: '#6e7781',
+    path: 'M3.25 1A2.25 2.25 0 0 1 4 5.372v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.251 2.251 0 0 1 3.25 1Zm9.5 14a2.25 2.25 0 1 1 0-4.5 2.25 2.25 0 0 1 0 4.5ZM2.5 3.25a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0ZM3.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm9.5 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM14 7.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm0-4.25a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Z',
+  },
+  merged: {
+    color: '#8250df',
+    path: 'M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0 0 .005V3.25Z',
+  },
+  closed: {
+    color: '#cf222e',
+    path: 'M3.25 1A2.25 2.25 0 0 1 4 5.372v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.251 2.251 0 0 1 3.25 1Zm9.5 5.5a.75.75 0 0 1 .75.75v3.378a2.251 2.251 0 1 1-1.5 0V7.25a.75.75 0 0 1 .75-.75Zm-2.03-5.273a.75.75 0 0 1 1.06 0l.97.97.97-.97a.748.748 0 0 1 1.265.332.75.75 0 0 1-.205.729l-.97.97.97.97a.751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018l-.97-.97-.97.97a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734l.97-.97-.97-.97a.75.75 0 0 1 0-1.06ZM2.5 3.25a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0ZM3.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm9.5 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z',
+  },
+}
+
+const ICON_SIZE = 14
+
+const iconSvg = (state: PullRequestState) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="${ICON_SIZE}" height="${ICON_SIZE}">` +
+  `<path fill="${ICONS[state].color}" d="${ICONS[state].path}"/></svg>`
+
+// GitHub numbers a pull request #97, GitLab a merge request !12.
+const label = (pr: PullRequest) => `${pr.host === 'github' ? '#' : '!'}${pr.number}`
+
+// What the icon says, for a reader that cannot see it.
+const iconAlt = (pr: PullRequest) => `${pr.host === 'github' ? 'Pull request' : 'Merge request'}, ${pr.state}`
+
+export const register: Register = on => {
+  // VS Code raises no site in the prompt's footer: there the badge is a row of
+  // the band above the prompt.
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    const pr = await read($, prAtom)
+
+    if (e.surface !== 'vscode' || pr === null || e.props.hasSurvey) {
+      return next(e)
+    }
+
+    const { Box, Link, Svg, Text } = $.ui.resolve(e)
+
+    return (
+      <Box flexDirection="row" alignItems="center" gap={1}>
+        <Svg source={iconSvg(pr.state)} width={ICON_SIZE} height={ICON_SIZE} alt={iconAlt(pr)} />
+        <Link href={pr.url}>
+          <Text>{label(pr)}</Text>
+        </Link>
+      </Box>
+    )
+  })
+
+  // The terminal and the desktop: at the right of the prompt's footer, after
+  // the session's modes, which stay. The terminal draws no SVG: there the
+  // number takes the state's colour.
+  on('ui.render', { component: 'SessionMode' }, async ($, e, next) => {
+    const pr = await read($, prAtom)
+    const modes = await next(e)
+
+    if (pr === null) {
+      return modes
+    }
+
+    const table = $.ui.resolve(e)
+    const { Box, Link, Text } = table
+    const hasModes = e.props.modes.length > 0
+    const Svg = e.surface === 'desktop' && 'Svg' in table ? table.Svg : null
+    const icon = Svg ? <Svg source={iconSvg(pr.state)} width={ICON_SIZE} height={ICON_SIZE} alt={iconAlt(pr)} /> : null
+
+    return (
+      <Box flexDirection="row" alignItems="center" gap={1}>
+        {modes}
+        {hasModes ? <Text dimColor>·</Text> : null}
+        {icon}
+        <Link href={pr.url}>
+          <Text color={e.surface === 'desktop' ? undefined : ICONS[pr.state].color}>{label(pr)}</Text>
+        </Link>
+      </Box>
+    )
+  })
+
+  on('session.start', async ($, e, next) => {
+    const started = await next(e)
+
+    // Worked out once the session is up, so a slow gh never holds its start.
+    // A failed look leaves the badge as it was, and the next one tries again.
+    $.clock.after(0, () => {
+      void lookUp($).catch(() => {})
+    })
+    $.clock.every(REFRESH_MS, () => {
+      void refreshIfLive($).catch(() => {})
+    })
+
+    return started
+  })
+
+  on('tool.call', { tool: 'Bash' }, ($, e, next) => watch($, e.command, next(e))).catch(($, e, next) => next(e))
+  on('tool.call', { tool: 'PowerShell' }, ($, e, next) => watch($, e.command, next(e))).catch(($, e, next) => next(e))
+}

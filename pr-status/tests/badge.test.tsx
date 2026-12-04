@@ -1,0 +1,127 @@
+import { expect, mock, test } from 'claude-code/testing'
+import type { Engine } from 'claude-code/testing'
+import type { On } from 'claude-code'
+
+const PR = 'https://github.com/l0cu/claude-mods/pull/97'
+
+const BAND = {
+  plugin: 'pr-status',
+  component: 'AbovePrompt',
+  props: {
+    hasSurvey: false,
+    isCollapsed: false,
+    isWorking: false,
+    maxRows: 10,
+    bodyColumns: 80,
+    scroll: { offset: 0, bodyRows: 10 },
+    view: {},
+  },
+} as const
+
+const FOOTER = (modes: string[]) => ({ plugin: 'pr-status', component: 'SessionMode', props: { modes } }) as const
+
+// A session on branch `feature`, whose pull request gh answers in `state`.
+async function start($: Engine, on: On, state: string, isDraft = false) {
+  const clock = mock.clock(on)
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('process.run', (_, e) => ({
+    value: {
+      exitCode: 0,
+      stdout: e.argv[0] === 'git' ? 'feature\n' : JSON.stringify({ number: 97, url: PR, state, isDraft }),
+      stderr: '',
+      isStdoutTruncated: false,
+      isStderrTruncated: false,
+    },
+  }))
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  await clock.settle()
+}
+
+test('VS Code: a row of the band above the prompt, its icon beside the link', async ($, on) => {
+  await start($, on, 'OPEN')
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'vscode' })
+  const icon = await ui.find({ type: 'Svg' })
+  expect(icon?.props.alt).toBe('Pull request, open')
+  expect(String(icon?.props.source)).toContain('fill="#1f883d"')
+  expect((await ui.find({ type: 'Link' }))?.props.href).toBe(PR)
+  expect((await ui.find({ type: 'Text', text: '#97' }))?.text).toBe('#97')
+  await ui.unmount()
+})
+
+test('the band is left to a survey, and to the other surfaces\' own sites', async ($, on) => {
+  await start($, on, 'OPEN')
+
+  const draws = async (surface: 'vscode' | 'desktop' | 'terminal', hasSurvey: boolean) => {
+    try {
+      const ui = await $.ui.mount({ ...BAND, surface, props: { ...BAND.props, hasSurvey } })
+      const link = await ui.find({ type: 'Link' })
+      await ui.unmount()
+
+      return link !== undefined
+    } catch {
+      return false
+    }
+  }
+
+  expect(await draws('vscode', false)).toBe(true)
+  expect(await draws('vscode', true)).toBe(false)
+  expect(await draws('desktop', false)).toBe(false)
+  expect(await draws('terminal', false)).toBe(false)
+})
+
+test('each state has its own icon and colour', async ($, on) => {
+  const states = [
+    ['OPEN', true, 'draft', '#6e7781'],
+    ['MERGED', false, 'merged', '#8250df'],
+    ['CLOSED', false, 'closed', '#cf222e'],
+  ] as const
+  let at = 0
+  on('process.run', (_, e) => {
+    const [state, isDraft] = states[at] ?? states[0]
+    return {
+      value: {
+        exitCode: 0,
+        stdout: e.argv[0] === 'git' ? 'feature\n' : JSON.stringify({ number: 97, url: PR, state, isDraft }),
+        stderr: '',
+        isStdoutTruncated: false,
+        isStderrTruncated: false,
+      },
+    }
+  })
+  on('tool.call', () => ({ result: {}, text: '' }))
+  const clock = mock.clock(on)
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await clock.settle()
+
+  for (const [, , name, color] of states) {
+    const ui = await $.ui.mount({ ...FOOTER([]), surface: 'desktop' })
+    const icon = await ui.find({ type: 'Svg' })
+    expect(icon?.props.alt).toBe(`Pull request, ${name}`)
+    expect(String(icon?.props.source)).toContain(`fill="${color}"`)
+    await ui.unmount()
+
+    at += 1
+    await $.tool.call({ tool: 'Bash', command: 'gh pr view' })
+  }
+})
+
+test('desktop and terminal: at the right of the footer, after the modes, which stay', async ($, on) => {
+  await start($, on, 'MERGED')
+
+  const desktop = await $.ui.mount({ ...FOOTER(['focus']), surface: 'desktop' })
+  expect((await desktop.find({ type: 'Svg' }))?.props.alt).toBe('Pull request, merged')
+  expect((await desktop.find({ type: 'Text', text: '·' }))?.text).toBe('·')
+  expect((await desktop.find({ type: 'Link' }))?.props.href).toBe(PR)
+  await desktop.unmount()
+
+  // The terminal draws no SVG: the number takes the state's colour.
+  const terminal = await $.ui.mount({ ...FOOTER([]), surface: 'terminal' })
+  expect(await terminal.find({ type: 'Svg' })).toBeUndefined()
+  expect(await terminal.find({ type: 'Text', text: '·' })).toBeUndefined()
+  const label = await terminal.find({ type: 'Text', text: '#97' })
+  expect(label?.props.color).toBe('#8250df')
+  expect((await terminal.find({ type: 'Link' }))?.props.href).toBe(PR)
+  await terminal.unmount()
+})

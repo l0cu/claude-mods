@@ -4,6 +4,21 @@ Versions of the plugins in this marketplace, each under `## <plugin>
 <version>`. Each release is tagged `<plugin>--v<version>` (`usage-v<version>`
 up to usage 0.6.4).
 
+## pr-status 0.1.0
+
+- First version: the pull request (GitHub) or merge request (GitLab) of the
+  session's branch, as GitHub's Octicon for its state (open, draft, merged,
+  closed) beside its number, which links to it. At the right of the prompt's
+  footer in the terminal and Claude Code Desktop, after the session's modes;
+  in VS Code, which gives plugins no place in the footer, a row of the band
+  above the prompt. The terminal draws no icon: the number takes the state's
+  colour.
+- Found in the output of `gh pr create`, `glab mr create` and `git push`,
+  and with `gh pr view` at session start and when the branch changes. An open
+  or draft pull request on GitHub is asked again every two minutes, and at once
+  after a `gh pr` command, until it is merged or closed; a GitLab merge
+  request keeps the state it was made in.
+
 ## e2e-progress 0.1.2
 
 - The share done, as a whole number rounded down (`25%`), left of the time,
