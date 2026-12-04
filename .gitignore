@@ -6,3 +6,5 @@ node_modules/
 # Claude Code: each person's own permissions, and the worktrees its agents check out.
 .claude/settings.local.json
 .claude/worktrees/
+# Each person's own editor settings (Markdown opening in the preview, a profile's colours).
+.vscode/
