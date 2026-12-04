@@ -283,7 +283,8 @@ editis a mà res de `~/.claude`.
 ## pr-status
 
 `pr-status@claude-mods` · carpeta [`pr-status/`](pr-status/) ·
-[CHANGELOG](CHANGELOG.md) · [README complet](pr-status/README.md)
+[CHANGELOG](CHANGELOG.md) · [README complet](pr-status/README.md) (en
+anglès)
 
 El pull request (GitHub) o merge request (GitLab) de la branca de la sessió,
 amb la icona de GitHub del seu estat (obert, esborrany, fusionat, tancat) i el
@@ -306,7 +307,7 @@ no fa servir `glab` per tornar-los a consultar.
 
 Només executa `git branch --show-current` i `gh pr view`, no fa cap petició de
 xarxa pròpia i no escriu cap fitxer. Els detalls són a
-[pr-status/README.md](pr-status/README.md).
+[pr-status/README.md](pr-status/README.md) (en anglès).
 
 ### Instal·lar pr-status demanant-ho a Claude
 
