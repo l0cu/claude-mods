@@ -354,7 +354,10 @@ Each plugin lives in its own folder (`usage/`, `e2e-progress/`,
 `pr-status/`), the one its entry in `.claude-plugin/marketplace.json` names; a
 new plugin is added there.
 
-1. On a branch, change the plugin in its folder and run its tests:
+1. Open an issue for the change, a sub-issue of its epic on the
+   [claude-mods board](https://github.com/users/l0cu/projects/3) (a `type: fix`
+   may stand alone; the templates are in `.github/ISSUE_TEMPLATE/`). On its branch,
+   `<issue>-<type>-<slug>`, change the plugin in its folder and run its tests:
    `claude plugin test <plugin>`.
 2. Raise `version` in `<plugin>/.claude-plugin/plugin.json`: the last number
    for a fix (0.6.4 → 0.6.5), the middle one for a feature (0.6.x → 0.7.0).
@@ -362,12 +365,12 @@ new plugin is added there.
 3. Add a `## <plugin> <version>` section to `CHANGELOG.md`. If what the plugin
    does changed, update `<plugin>/README.md` too: only the plugin's folder is
    installed, so that is the README Claude Code shows for the installed plugin.
-4. Open a pull request. The `plugin` workflow checks the Markdown
-   (`node scripts/check-docs.mjs`: links and anchors, and the two READMEs in
-   step), validates the marketplace and every plugin it lists (also against
-   the plugin directory's checks), runs their tests, and fails if a plugin
-   changed without a new version and its CHANGELOG entry (a new plugin needs
-   only its entry).
+4. Open a pull request that closes the issue (`Closes #<issue>`). The
+   `plugin` workflow checks the Markdown (`node scripts/check-docs.mjs`: links
+   and anchors, and the two READMEs in step), validates the marketplace and
+   every plugin it lists (also against the plugin directory's checks), runs
+   their tests, and fails if a plugin changed without a new version and its
+   CHANGELOG entry (a new plugin needs only its entry).
 5. Merge it. The workflow tags each new version `<plugin>--v<version>`, and the
    plugin directory picks it up from `main` by itself.
 

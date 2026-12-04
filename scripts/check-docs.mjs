@@ -1,7 +1,8 @@
 // Checks the repository's Markdown: every relative link and #anchor resolves; a plugin's own
 // Markdown links nothing outside its folder (only that folder is installed, so such a link would
 // break in the installed copy); and README.md and README.ca.md have the same headings, by level
-// and in order, and the same number of code blocks, so neither translation falls behind.
+// and in order, and the same number of code blocks, so neither translation falls behind; and
+// every plan in plans/ is named like its branch and listed in the index of plans/README.md.
 // Run by the `check` job (.github/workflows/plugin.yml) and, after each edit of a Markdown file,
 // by a Claude Code hook (scripts/claude-post-edit.mjs).
 // Adapted from Batusaki/batusaki-website's scripts/check-ai-layer.mjs.
@@ -92,6 +93,17 @@ for (const [source, translation] of TRANSLATIONS) {
   const blocks = (file) => (read(file).match(FENCE) ?? []).length;
   if (blocks(source) !== blocks(translation)) {
     errors.push(`${translation}: ${blocks(translation)} code blocks, ${source} has ${blocks(source)}`);
+  }
+}
+
+// Every plan is named like its branch and has its line in the index of plans/README.md.
+const PLANS = 'plans';
+if (fs.existsSync(path.join(ROOT, PLANS, 'README.md'))) {
+  const indexed = new Set([...prose(read(`${PLANS}/README.md`)).matchAll(/\]\(([^)#\s]+\.md)\)/g)].map((m) => m[1]));
+  for (const file of files.filter((f) => f.startsWith(`${PLANS}/`) && f !== `${PLANS}/README.md`)) {
+    const name = file.slice(PLANS.length + 1);
+    if (!/^\d+-[a-z]+-[a-z0-9-]+\.md$/.test(name)) errors.push(`${file}: a plan is named like its branch, <issue>-<type>-<slug>.md`);
+    if (!indexed.has(name)) errors.push(`${file}: not in the index of ${PLANS}/README.md (add its line there)`);
   }
 }
 

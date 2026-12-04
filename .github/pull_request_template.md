@@ -2,6 +2,8 @@
 
 <!-- For someone who does not read the code: what a user of the plugin, or of this repository, sees. -->
 
+Closes #
+
 ## Plugins
 
 <!-- Each plugin whose folder changes: `<plugin> <old> → <new>`, and its CHANGELOG section. Or "none". -->
