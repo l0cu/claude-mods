@@ -1,12 +1,12 @@
 // The mechanical steps after a pull request is merged (.claude/skills/post-merge/SKILL.md):
 // updates main, deletes the local branch, prunes remote branches that are gone, and reports the
-// version of each plugin the marketplace lists on main in the GitHub repository (read with gh,
+// branch's issue and its epic on the claude-mods board, the version of each plugin the marketplace lists on main in the GitHub repository (read with gh,
 // not from this checkout) and whether the workflow has tagged it, and whether this machine's
 // Claude Code has the marketplace from the GitHub repository and at which commit (Claude Code's
 // known_marketplaces.json and installed_plugins.json). Changes nothing on GitHub, nor in Claude
 // Code's files.
-// Ported from l0cu/trito's scripts/post-merge.mjs, without its issue, board and Actions-minutes
-// steps: this repository has no issue board, and Actions are free on a public repository.
+// Ported from l0cu/trito's scripts/post-merge.mjs, without its Actions-minutes step: Actions are
+// free on a public repository.
 // Usage: node scripts/post-merge.mjs [<branch>]   (default: the current branch)
 // Exits 1 when the repository step stops (changes left, pull failed, branch not merged).
 
@@ -75,6 +75,48 @@ function gh(...args) {
 function ghJson(file, ref) {
   const content = gh(`repos/${REPO}/contents/${file}?ref=${ref}`, '--jq', '.content');
   return JSON.parse(Buffer.from(content, 'base64').toString('utf8'));
+}
+
+// The issue the branch is named after (<issue>-<type>-<slug>) and its epic, in one query: their
+// state, their Status on the board, the epic's open sub-issues and, when none is left, the
+// unticked boxes of its body (its acceptance criteria). Moves and closes nothing.
+
+const BOARD = 'claude-mods';
+const issue = Number(branch.match(/^\d+/)?.[0]) || null;
+const STATUS = `projectItems(first: 20) { nodes { project { title owner { ... on User { login } } }
+  fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } } } }`;
+const [OWNER, NAME] = REPO.split('/');
+const QUERY = `query($n: Int!) { repository(owner: "${OWNER}", name: "${NAME}") {
+  issue(number: $n) { title state ${STATUS}
+    parent { number title state body ${STATUS} subIssues(first: 100) { nodes { number title state } } } } } }`;
+
+/** The item's Status on the board, or a note that it is not there. */
+function status(node) {
+  const item = node.projectItems.nodes.find((i) => i.project.title === BOARD && i.project.owner?.login === OWNER);
+  return item ? (item.fieldValueByName?.name ?? 'no Status') : `not on the ${BOARD} board`;
+}
+
+function reportIssue() {
+  if (!issue) return console.log(`\nBranch ${branch} carries no issue number.`);
+  const found = JSON.parse(gh('graphql', '-f', `query=${QUERY}`, '-F', `n=${issue}`)).data.repository.issue;
+  const board = status(found);
+  const missing = [found.state !== 'CLOSED' && 'not closed', board !== 'Done' && `Status: ${board}`].filter(Boolean);
+  console.log(`\nIssue #${issue} ${found.title}: ${missing.length ? missing.join(', ') : 'CLOSED, Done'}`);
+
+  const epic = found.parent;
+  if (!epic) return console.log('It has no epic.');
+  const open = epic.subIssues.nodes.filter((i) => i.state === 'OPEN');
+  console.log(`Epic #${epic.number} ${epic.title} (${epic.state}, ${status(epic)}): ${open.length} open sub-issues`);
+  open.forEach((i) => console.log(`  #${i.number} ${i.title}`));
+  if (open.length || epic.state !== 'OPEN') return;
+  const unticked = (epic.body ?? '').split('\n').filter((line) => /^\s*[-*] \[ \]/.test(line));
+  console.log(unticked.length ? `Unticked boxes in its body:\n${unticked.map((l) => `  ${l.trim()}`).join('\n')}` : 'Every box in its body is ticked.');
+}
+
+try {
+  reportIssue();
+} catch (err) {
+  console.log(`\nCould not read issue #${issue} from GitHub: ${(err.stderr || err.message).trim().split('\n')[0]}`);
 }
 
 let mainSha;
