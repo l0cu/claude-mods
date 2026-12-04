@@ -8,12 +8,12 @@ English, no milestones nor priorities, a task list per issue in `plans/`. Commit
 this repository's `<plugin or area>: <summary>`, with `Refs #<issue>` in the body. The labels
 (`epic`, `type: …`) and the board were made on GitHub before this branch.
 
-**Progress** 1 / 7
+**Progress** 2 / 7
 
 | | Task | Files | Commit |
 |:-:|---|---|---|
-| ✅ | **T1** · `plans/`: its README with the format and the index, this plan, and `check-docs` failing on a plan the index does not link | [`README.md`](README.md) `check-docs.mjs` | this one |
-| ⬜ | **T2** · Issue templates (epic, issue, bug), in English; `Closes #` in the pull request template | `epic.md` `issue.md` `bug.md` [`pull_request_template.md`](../.github/pull_request_template.md) | |
+| ✅ | **T1** · `plans/`: its README with the format and the index, this plan, and `check-docs` failing on a plan the index does not link | [`README.md`](README.md) `check-docs.mjs` | `fa219e8` |
+| ✅ | **T2** · Issue templates (epic, issue, bug), in English; `Closes #` in the pull request template | `epic.md` `issue.md` `bug.md` [`pull_request_template.md`](../.github/pull_request_template.md) | this one |
 | ⬜ | **T3** · The `new-issue` skill: draft, approval, create under its epic, board In Progress, branch; the `gh` commands | `SKILL.md` | |
 | ⬜ | **T4** · `post-merge`: the issue's state and Status, its epic's open sub-issues and, when none is left, the unticked boxes of its body; the skill closes the epic when its criteria hold | `post-merge.mjs` `SKILL.md` | |
 | ⬜ | **T5** · Session start: issues In Progress, the repository's notifications, one to three issues to start; after a compaction, the branch's plan | `claude-session-start.mjs` `claude-after-compact.mjs` `session-context.mjs` | |
