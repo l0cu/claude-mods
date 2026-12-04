@@ -12,12 +12,12 @@ s'instal·la per separat: pots instal·lar-ne els que vulguis.
 | **[pr-status](#pr-status)** | El pull request o merge request de la branca, amb la icona del seu estat i un enllaç | `/plugin install pr-status@claude-mods` |
 
 - [Inici ràpid](#inici-ràpid): afegir el marketplace, instal·lar, actualitzar
-- [usage](#usage): què mostra, què llegeix i què envia, instal·lar-lo o
-  actualitzar-lo demanant-ho a Claude
-- [e2e-progress](#e2e-progress): què mostra, com funciona, instal·lar-lo
-  demanant-ho a Claude
+- [usage](#usage): què mostra, què llegeix i què envia, instal·lar-lo des de
+  GitHub o actualitzar-lo demanant-ho a Claude
+- [e2e-progress](#e2e-progress): què mostra, com funciona, instal·lar-lo des
+  de GitHub demanant-ho a Claude
 - [pr-status](#pr-status): què mostra, on, com troba el pull request,
-  instal·lar-lo demanant-ho a Claude
+  instal·lar-lo des de GitHub demanant-ho a Claude
 - [Publicar una versió nova (mantenidors)](#publicar-una-versió-nova-mantenidors)
 
 ## Inici ràpid
@@ -38,10 +38,10 @@ Després, `/reload-plugins` o obre una sessió nova (e2e-progress posa les seves
 variables en obrir-se una sessió).
 
 Cada plugin té també un prompt que pots enganxar en una sessió perquè Claude
-l'instal·li i el comprovi: mira'ls a
+l'instal·li des de GitHub i el comprovi: mira'ls a
 [usage](#installar-usage-des-de-github-demanant-ho-a-claude), a
-[e2e-progress](#installar-e2e-progress-demanant-ho-a-claude) i a
-[pr-status](#installar-pr-status-demanant-ho-a-claude).
+[e2e-progress](#installar-e2e-progress-des-de-github-demanant-ho-a-claude) i a
+[pr-status](#installar-pr-status-des-de-github-demanant-ho-a-claude).
 
 ### Actualització
 
@@ -98,19 +98,21 @@ canviar.
 
 ### Instal·lar usage des de GitHub demanant-ho a Claude
 
-Enganxa això en una sessió de qualsevol màquina. Si `usage` està instal·lat
-des d'un altre lloc (una carpeta local, un altre marketplace o repositori),
-Claude el desinstal·la i el torna a instal·lar des de GitHub; abans de treure
-un marketplace t'ho pregunta.
+Enganxa això en una sessió de qualsevol màquina. Claude instal·la `usage` des
+de GitHub, o l'actualitza si és més antic. Si està instal·lat des d'un altre
+lloc (una carpeta local, un altre marketplace o repositori), Claude el
+desinstal·la i el torna a instal·lar des de GitHub; abans de treure un
+marketplace t'ho pregunta.
 
 <details>
 <summary>Prompt: instal·lar <code>usage</code> des de GitHub</summary>
 
 ```text
 Assegura't que el plugin `usage` està instal·lat des del marketplace
-`claude-mods` de GitHub (l0cu/claude-mods) i, si ve de qualsevol altre lloc,
-desinstal·la'l i instal·la'l des d'allà. Fes servir només l'ordre
-`claude plugin` des del shell; no editis a mà res de `~/.claude`.
+`claude-mods` de GitHub (l0cu/claude-mods), amb l'última versió de `main`, i,
+si ve de qualsevol altre lloc, desinstal·la'l i instal·la'l des d'allà. Fes
+servir només l'ordre `claude plugin` des del shell; no editis a mà res de
+`~/.claude`.
 
 1. Executa `claude --version`. Si `claude` no és al PATH, atura't i digues-me
    que escrigui jo això i després `/reload-plugins`:
@@ -121,35 +123,37 @@ desinstal·la'l i instal·la'l des d'allà. Fes servir només l'ordre
    `version` i el seu `scope`, i l'origen de cadascun d'aquests marketplaces.
    Una entrada apunta a GitHub quan el seu marketplace és `claude-mods` i
    aquest marketplace té `source: github` i `repo: l0cu/claude-mods`.
-3. Si l'única entrada és `usage@claude-mods` i apunta a GitHub, digues-me que
-   ja està instal·lat des de GitHub, amb la seva versió, i atura't: no canviïs
-   res. Si no n'hi ha cap, ves al pas 6.
-4. Si el marketplace `claude-mods` existeix però no apunta a GitHub (una
+3. Si el marketplace `claude-mods` existeix però no apunta a GitHub (una
    carpeta local, un altre repositori, una URL), ensenya'm el seu origen i
    tots els altres plugins instal·lats des d'ell (`<nom>@claude-mods`), i
    pregunta'm abans de canviar res: s'ha de treure i tornar a afegir des de
    GitHub. Espera la meva resposta; si et dic que no, atura't.
-5. Desinstal·la cada entrada que no apunti a GitHub:
+4. Desinstal·la cada entrada que no apunti a GitHub:
    `claude plugin uninstall usage@<marketplace> --scope <el seu scope>`. Si el
    seu scope no és `user`, `project` ni `local`, o l'ordre falla, ensenya'm
    l'entrada i l'error i atura't.
-6. Si `claude-mods` no apunta a GitHub, executa
-   `claude plugin marketplace remove claude-mods` (només si al pas 4 t'he dit
+5. Si `claude-mods` no apunta a GitHub, executa
+   `claude plugin marketplace remove claude-mods` (només si al pas 3 t'he dit
    que sí). Si ara no hi és, executa
    `claude plugin marketplace add l0cu/claude-mods`. Després executa
    `claude plugin marketplace update claude-mods`.
-7. Executa `claude plugin install usage@claude-mods`. Si alguna ordre et
-   demana confirmar una ordre declarada pel marketplace, no passis `-y`:
-   ensenya-me-la i espera.
+6. Llegeix `version` de
+   `<installLocation de claude-mods>/usage/.claude-plugin/plugin.json`: és la
+   versió que hi ha ara a GitHub.
+7. Executa `claude plugin list --json` i busca `usage@claude-mods`:
+   - si no hi és: `claude plugin install usage@claude-mods`
+   - si té una versió més antiga: `claude plugin update usage@claude-mods`
+   - si té la mateixa versió: no cal instal·lar res.
+   Si alguna ordre et demana confirmar una ordre declarada pel marketplace, no
+   passis `-y`: ensenya-me-la i espera.
 8. Torna a executar les dues llistes i comprova: `claude-mods` té
    `source: github` i `repo: l0cu/claude-mods`; l'única entrada `usage@…` és
-   `usage@claude-mods`, amb `enabled: true` i la `version` de
-   `<installLocation de claude-mods>/usage/.claude-plugin/plugin.json`.
+   `usage@claude-mods`, amb `enabled: true` i la versió del pas 6.
 9. Respon-me amb el que has trobat, el que has desinstal·lat o tret, i la
-   versió instal·lada ara. Si el pas 4 ha llistat altres plugins, digues-me
-   que els torni a instal·lar des de GitHub. Recorda'm que faci
-   `/reload-plugins` a cada sessió oberta (terminal, VS Code i Desktop) o que
-   n'obri de noves, perquè Claude no pot escriure aquesta ordre, i que
+   versió d'abans, la d'ara i la de GitHub. Si el pas 3 ha llistat altres
+   plugins, digues-me que els torni a instal·lar des de GitHub. Recorda'm que
+   faci `/reload-plugins` a cada sessió oberta (terminal, VS Code i Desktop) o
+   que n'obri de noves, perquè Claude no pot escriure aquesta ordre, i que
    comprovi a `/plugin` que l'actualització automàtica de `claude-mods` està
    activada.
 ```
@@ -221,59 +225,85 @@ No fa cap petició de xarxa, i escriu un petit fitxer de progrés per sessió a 
 seva carpeta de dades. Els detalls, i com veure una execució del teu propi
 terminal, són a [e2e-progress/README.md](e2e-progress/README.md) (en anglès).
 
-### Instal·lar e2e-progress demanant-ho a Claude
+### Instal·lar e2e-progress des de GitHub demanant-ho a Claude
 
-Enganxa això en una sessió de qualsevol màquina. Claude no pot escriure
-`/reload-plugins`, així que te'l demana i després comprova si la sessió ha
+Enganxa això en una sessió de qualsevol màquina. Claude instal·la
+`e2e-progress` des de GitHub, o l'actualitza si és més antic. Si està
+instal·lat des d'un altre lloc (una carpeta local, un altre marketplace o
+repositori), Claude el desinstal·la i el torna a instal·lar des de GitHub;
+abans de treure un marketplace t'ho pregunta. Claude no pot escriure
+`/reload-plugins`, així que t'ho demana i després comprova si la sessió ha
 agafat el plugin o en cal una de nova.
 
 <details>
-<summary>Prompt: instal·lar <code>e2e-progress</code></summary>
+<summary>Prompt: instal·lar <code>e2e-progress</code> des de GitHub</summary>
 
 ```text
-Instal·la el plugin `e2e-progress` del marketplace `claude-mods` (GitHub:
-l0cu/claude-mods), l'última versió de `main`, i comprova que funciona en
-aquesta sessió. Fes servir només l'ordre `claude plugin` des del shell; no
-editis a mà res de `~/.claude`.
+Assegura't que el plugin `e2e-progress` està instal·lat des del marketplace
+`claude-mods` de GitHub (l0cu/claude-mods), amb l'última versió de `main`, i,
+si ve de qualsevol altre lloc, desinstal·la'l i instal·la'l des d'allà; després
+comprova que funciona en aquesta sessió. Fes servir només l'ordre
+`claude plugin` des del shell; no editis a mà res de `~/.claude`.
 
 1. Executa `claude --version`. Si `claude` no és al PATH, atura't i digues-me
    que escrigui jo això i després `/reload-plugins`:
      /plugin marketplace add l0cu/claude-mods
      /plugin install e2e-progress@claude-mods
-2. Executa `claude plugin marketplace list --json` i busca `claude-mods`:
-   - si no hi és: `claude plugin marketplace add l0cu/claude-mods`
-   - si hi és amb `source: github` i `repo: l0cu/claude-mods`: continua
-   - si apunta a un altre lloc: atura't i explica-m'ho.
-3. Executa `claude plugin marketplace update claude-mods`.
-4. Llegeix `version` de
+2. Executa `claude plugin list --json` i `claude plugin marketplace list --json`.
+   Apunta't cada plugin instal·lat amb `id` `e2e-progress@<marketplace>`, amb
+   la seva `version` i el seu `scope`, i l'origen de cadascun d'aquests
+   marketplaces. Una entrada apunta a GitHub quan el seu marketplace és
+   `claude-mods` i aquest marketplace té `source: github` i
+   `repo: l0cu/claude-mods`.
+3. Si el marketplace `claude-mods` existeix però no apunta a GitHub (una
+   carpeta local, un altre repositori, una URL), ensenya'm el seu origen i
+   tots els altres plugins instal·lats des d'ell (`<nom>@claude-mods`), i
+   pregunta'm abans de canviar res: s'ha de treure i tornar a afegir des de
+   GitHub. Espera la meva resposta; si et dic que no, atura't.
+4. Desinstal·la cada entrada que no apunti a GitHub:
+   `claude plugin uninstall e2e-progress@<marketplace> --scope <el seu scope>`.
+   Si el seu scope no és `user`, `project` ni `local`, o l'ordre falla,
+   ensenya'm l'entrada i l'error i atura't.
+5. Si `claude-mods` no apunta a GitHub, executa
+   `claude plugin marketplace remove claude-mods` (només si al pas 3 t'he dit
+   que sí). Si ara no hi és, executa
+   `claude plugin marketplace add l0cu/claude-mods`. Després executa
+   `claude plugin marketplace update claude-mods`.
+6. Llegeix `version` de
    `<installLocation de claude-mods>/e2e-progress/.claude-plugin/plugin.json`:
    és la versió que hi ha ara a GitHub.
-5. Executa `claude plugin list --json` i busca `e2e-progress@claude-mods`:
+7. Executa `claude plugin list --json` i busca `e2e-progress@claude-mods`:
    - si no hi és: `claude plugin install e2e-progress@claude-mods`
-   - si hi és amb una versió més antiga:
+   - si té una versió més antiga:
      `claude plugin update e2e-progress@claude-mods`
-   - si ja té la mateixa versió: no cal instal·lar res.
+   - si té la mateixa versió: no cal instal·lar res.
    Si alguna ordre et demana confirmar una ordre declarada pel marketplace, no
    passis `-y`: ensenya-me-la i espera.
-6. Torna a executar `claude plugin list --json` i comprova que
-   `e2e-progress@claude-mods` té la versió del pas 4 i `enabled: true`.
-7. Respon-me amb la versió d'abans, la d'ara i la de GitHub. Després demana'm
-   que escrigui `/reload-plugins` en aquesta sessió i que et contesti "fet":
-   tu no pots escriure aquesta ordre. Espera la meva resposta.
-8. Quan et contesti, executa una ordre de shell nova que mostri les variables
-   d'entorn `PW_TEST_REPORTER` i `E2E_PROGRESS_FILE`:
-   - si hi són totes dues, `PW_TEST_REPORTER` acaba en
-     `e2e-progress/<versió del pas 4>/hooks/progress-reporter.mjs` (amb
-     qualsevol barra) i `E2E_PROGRESS_FILE` acaba en
-     `progress-<id d'aquesta sessió>.json`: digues-me que el plugin ja és actiu
-     aquí, i que una execució de Playwright que comenci des d'aquesta sessió
-     (`npx playwright test`, `npm run e2e`…) mostra una banda groga sobre el
-     prompt.
-   - si no hi són, o apunten a una altra versió: digues-me que el plugin està
-     instal·lat però aquesta sessió no l'ha agafat, i que he d'obrir una sessió
-     nova (terminal, VS Code o Desktop) perquè sigui actiu.
-   No posis tu aquestes variables: la banda només llegeix el fitxer quan les ha
-   posades el plugin.
+8. Torna a executar les dues llistes i comprova: `claude-mods` té
+   `source: github` i `repo: l0cu/claude-mods`; l'única entrada
+   `e2e-progress@…` és `e2e-progress@claude-mods`, amb `enabled: true` i la
+   versió del pas 6.
+9. Respon-me amb el que has trobat, el que has desinstal·lat o tret, i la
+   versió d'abans, la d'ara i la de GitHub. Si el pas 3 ha llistat altres
+   plugins, digues-me que els torni a instal·lar des de GitHub. Recorda'm que
+   comprovi a `/plugin` que l'actualització automàtica de `claude-mods` està
+   activada. Després demana'm que escrigui `/reload-plugins` en aquesta sessió
+   i que et contesti "fet": tu no pots escriure aquesta ordre. Espera la meva
+   resposta.
+10. Quan et contesti, executa una ordre de shell nova que mostri les variables
+    d'entorn `PW_TEST_REPORTER` i `E2E_PROGRESS_FILE`:
+    - si hi són totes dues, `PW_TEST_REPORTER` acaba en
+      `e2e-progress/<versió del pas 6>/hooks/progress-reporter.mjs` (amb
+      qualsevol barra) i `E2E_PROGRESS_FILE` acaba en
+      `progress-<id d'aquesta sessió>.json`: digues-me que el plugin ja és actiu
+      aquí, i que una execució de Playwright que comenci des d'aquesta sessió
+      (`npx playwright test`, `npm run e2e`…) mostra una banda groga sobre el
+      prompt.
+    - si no hi són, o apunten a una altra versió: digues-me que el plugin està
+      instal·lat però aquesta sessió no l'ha agafat, i que he d'obrir una sessió
+      nova (terminal, VS Code o Desktop) perquè sigui actiu.
+    No posis tu aquestes variables: la banda només llegeix el fitxer quan les ha
+    posades el plugin.
 ```
 
 </details>
@@ -309,47 +339,72 @@ Només executa `git branch --show-current` i `gh pr view`, no fa cap petició de
 xarxa pròpia i no escriu cap fitxer. Els detalls són a
 [pr-status/README.md](pr-status/README.md) (en anglès).
 
-### Instal·lar pr-status demanant-ho a Claude
+### Instal·lar pr-status des de GitHub demanant-ho a Claude
 
-Enganxa això en una sessió de qualsevol màquina. Claude no pot escriure
-`/reload-plugins`, així que t'ho demana.
+Enganxa això en una sessió de qualsevol màquina. Claude instal·la `pr-status`
+des de GitHub, o l'actualitza si és més antic. Si està instal·lat des d'un
+altre lloc (una carpeta local, un altre marketplace o repositori), Claude el
+desinstal·la i el torna a instal·lar des de GitHub; abans de treure un
+marketplace t'ho pregunta. Claude no pot escriure `/reload-plugins`, així que
+t'ho demana.
 
 <details>
-<summary>Prompt: instal·lar <code>pr-status</code></summary>
+<summary>Prompt: instal·lar <code>pr-status</code> des de GitHub</summary>
 
 ```text
-Instal·la el plugin `pr-status` del marketplace `claude-mods` (GitHub:
-l0cu/claude-mods), la darrera versió de `main`. Fes servir només l'ordre
-`claude plugin` des del shell; no editis res de `~/.claude` a mà.
+Assegura't que el plugin `pr-status` està instal·lat des del marketplace
+`claude-mods` de GitHub (l0cu/claude-mods), amb l'última versió de `main`, i,
+si ve de qualsevol altre lloc, desinstal·la'l i instal·la'l des d'allà. Fes
+servir només l'ordre `claude plugin` des del shell; no editis a mà res de
+`~/.claude`.
 
-1. Executa `claude --version`. Si `claude` no és al PATH, para i digues-me que
-   escrigui jo aquestes ordres, i després `/reload-plugins`:
+1. Executa `claude --version`. Si `claude` no és al PATH, atura't i digues-me
+   que escrigui jo això i després `/reload-plugins`:
      /plugin marketplace add l0cu/claude-mods
      /plugin install pr-status@claude-mods
-2. Executa `claude plugin marketplace list --json` i busca `claude-mods`:
-   - si no hi és: `claude plugin marketplace add l0cu/claude-mods`
-   - si hi és amb `source: github` i `repo: l0cu/claude-mods`: continua
-   - si apunta a qualsevol altre lloc: para i digues-m'ho.
-3. Executa `claude plugin marketplace update claude-mods`.
-4. Llegeix `version` de
+2. Executa `claude plugin list --json` i `claude plugin marketplace list --json`.
+   Apunta't cada plugin instal·lat amb `id` `pr-status@<marketplace>`, amb la
+   seva `version` i el seu `scope`, i l'origen de cadascun d'aquests
+   marketplaces. Una entrada apunta a GitHub quan el seu marketplace és
+   `claude-mods` i aquest marketplace té `source: github` i
+   `repo: l0cu/claude-mods`.
+3. Si el marketplace `claude-mods` existeix però no apunta a GitHub (una
+   carpeta local, un altre repositori, una URL), ensenya'm el seu origen i
+   tots els altres plugins instal·lats des d'ell (`<nom>@claude-mods`), i
+   pregunta'm abans de canviar res: s'ha de treure i tornar a afegir des de
+   GitHub. Espera la meva resposta; si et dic que no, atura't.
+4. Desinstal·la cada entrada que no apunti a GitHub:
+   `claude plugin uninstall pr-status@<marketplace> --scope <el seu scope>`. Si
+   el seu scope no és `user`, `project` ni `local`, o l'ordre falla, ensenya'm
+   l'entrada i l'error i atura't.
+5. Si `claude-mods` no apunta a GitHub, executa
+   `claude plugin marketplace remove claude-mods` (només si al pas 3 t'he dit
+   que sí). Si ara no hi és, executa
+   `claude plugin marketplace add l0cu/claude-mods`. Després executa
+   `claude plugin marketplace update claude-mods`.
+6. Llegeix `version` de
    `<installLocation de claude-mods>/pr-status/.claude-plugin/plugin.json`:
    és la versió que hi ha ara a GitHub.
-5. Executa `claude plugin list --json` i busca `pr-status@claude-mods`:
+7. Executa `claude plugin list --json` i busca `pr-status@claude-mods`:
    - si no hi és: `claude plugin install pr-status@claude-mods`
    - si té una versió més antiga: `claude plugin update pr-status@claude-mods`
    - si té la mateixa versió: no cal instal·lar res.
-   Si una ordre et demana confirmar una ordre declarada pel marketplace, no
+   Si alguna ordre et demana confirmar una ordre declarada pel marketplace, no
    passis `-y`: ensenya-me-la i espera.
-6. Torna a executar `claude plugin list --json` i comprova que
-   `pr-status@claude-mods` té la versió del pas 4 i `enabled: true`.
-7. Executa `gh --version` i `gh auth status`, i digues-me si `gh` hi és i té la
+8. Torna a executar les dues llistes i comprova: `claude-mods` té
+   `source: github` i `repo: l0cu/claude-mods`; l'única entrada `pr-status@…`
+   és `pr-status@claude-mods`, amb `enabled: true` i la versió del pas 6.
+9. Executa `gh --version` i `gh auth status`, i digues-me si `gh` hi és i té la
    sessió iniciada: sense, el plugin només troba els pull requests creats des
    de la sessió, i no en segueix l'estat.
-8. Digues-me la versió d'abans, la d'ara i la de GitHub, i demana'm que escrigui
-   `/reload-plugins` en aquesta sessió: tu no pots escriure aquesta ordre. Un
-   cop fet, una branca amb un pull request mostra la seva icona i el seu número
-   a la dreta del peu del quadre de text (a VS Code, a la banda a sobre del
-   quadre de text).
+10. Respon-me amb el que has trobat, el que has desinstal·lat o tret, i la
+    versió d'abans, la d'ara i la de GitHub. Si el pas 3 ha llistat altres
+    plugins, digues-me que els torni a instal·lar des de GitHub. Recorda'm que
+    comprovi a `/plugin` que l'actualització automàtica de `claude-mods` està
+    activada, i demana'm que escrigui `/reload-plugins` en aquesta sessió: tu
+    no pots escriure aquesta ordre. Un cop fet, una branca amb un pull request
+    mostra la seva icona i el seu número a la dreta del peu del quadre de text
+    (a VS Code, a la banda a sobre del quadre de text).
 ```
 
 </details>

@@ -18,7 +18,8 @@ branch of *Order of work*). This is the order.
   `harness`, `ci` or `docs`.
 - Show each draft rendered as Markdown in the message (the title as a heading, then a line with
   its labels, epic and assignee, then the body), never inside a code block, and **wait for the
-  user's approval**. Nothing is created before it.
+  user's approval**. Nothing is created before it. Only the drafts are in English: the lines
+  around them (questions, decisions, the line that proposes the branch) are in Catalan.
 
 ## 2. Create
 
