@@ -282,13 +282,17 @@ export const register: Register = on => {
     )
   })
 
-
   on('session.start', async ($, e, next) => {
     const started = await next(e)
 
     // Worked out once the session is up, so a slow gh never holds its start.
-    $.clock.after(0, () => lookUp($))
-    $.clock.every(REFRESH_MS, () => refreshIfLive($))
+    // A failed look leaves the badge as it was, and the next one tries again.
+    $.clock.after(0, () => {
+      void lookUp($).catch(() => {})
+    })
+    $.clock.every(REFRESH_MS, () => {
+      void refreshIfLive($).catch(() => {})
+    })
 
     return started
   })

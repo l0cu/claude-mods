@@ -38,8 +38,10 @@ Després, `/reload-plugins` o obre una sessió nova (e2e-progress posa les seves
 variables en obrir-se una sessió).
 
 Cada plugin té també un prompt que pots enganxar en una sessió perquè Claude
-l'instal·li i el comprovi: mira'ls a [usage](#usage), a
-[e2e-progress](#e2e-progress) i a [pr-status](#pr-status).
+l'instal·li i el comprovi: mira'ls a
+[usage](#installar-usage-des-de-github-demanant-ho-a-claude), a
+[e2e-progress](#installar-e2e-progress-demanant-ho-a-claude) i a
+[pr-status](#installar-pr-status-demanant-ho-a-claude).
 
 ### Actualització
 
