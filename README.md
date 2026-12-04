@@ -2,19 +2,22 @@
 
 **English** · [Català](README.ca.md)
 
-A Claude Code plugin marketplace with **two plugins**. Each one is installed on
-its own: install either or both.
+A Claude Code plugin marketplace with **three plugins**. Each one is installed
+on its own: install any of them.
 
 | Plugin | What it shows | Install |
 | --- | --- | --- |
 | **[usage](#usage)** | A band above the prompt with your plan's usage: the 5-hour and weekly windows, and Fable's | `/plugin install usage@claude-mods` |
 | **[e2e-progress](#e2e-progress)** | A yellow band above the prompt with the progress of a Playwright run | `/plugin install e2e-progress@claude-mods` |
+| **[pr-status](#pr-status)** | The branch's pull or merge request, as its state's icon and a link to it | `/plugin install pr-status@claude-mods` |
 
 - [Quick start](#quick-start): add the marketplace, install, update
 - [usage](#usage): what it shows, what it reads and sends, install or update it
   by asking Claude
 - [e2e-progress](#e2e-progress): what it shows, how it works, install it by
   asking Claude
+- [pr-status](#pr-status): what it shows, where, how it finds the pull
+  request, install it by asking Claude
 - [Releasing a new version (maintainers)](#releasing-a-new-version-maintainers)
 
 ## Quick start
@@ -27,18 +30,20 @@ In Claude Code, add the marketplace once, then install the plugins you want:
 /plugin marketplace add l0cu/claude-mods
 /plugin install usage@claude-mods
 /plugin install e2e-progress@claude-mods
+/plugin install pr-status@claude-mods
 ```
 
 Then `/reload-plugins`, or start a new session (e2e-progress sets its
 variables when a session starts).
 
 Each plugin also has a prompt you can paste into a session so Claude installs
-it and checks it: see [usage](#install-usage-from-github-by-asking-claude) and
-[e2e-progress](#install-e2e-progress-by-asking-claude).
+it and checks it: see [usage](#install-usage-from-github-by-asking-claude),
+[e2e-progress](#install-e2e-progress-by-asking-claude) and
+[pr-status](#install-pr-status-by-asking-claude).
 
 ### Update
 
-One command updates both plugins:
+One command updates every plugin:
 
 ```
 /plugin marketplace update claude-mods
@@ -265,13 +270,89 @@ anything under `~/.claude` by hand.
 
 ---
 
+## pr-status
+
+`pr-status@claude-mods` · folder [`pr-status/`](pr-status/) ·
+[CHANGELOG](CHANGELOG.md) · [full README](pr-status/README.md)
+
+The pull request (GitHub) or merge request (GitLab) of the session's branch,
+as GitHub's icon for its state (open, draft, merged, closed) and its number
+(`#97`, `!12`), which links to it.
+
+- **Terminal and Claude Code Desktop:** at the right of the prompt's footer,
+  after the session's modes. The terminal draws no icon: the number takes the
+  state's colour.
+- **VS Code:** a row of the band above the prompt, since VS Code gives plugins
+  no place in the prompt's footer.
+
+### How it finds it
+
+It takes the link that `gh pr create`, `glab mr create` or `git push` prints
+in the session, and asks `gh pr view` for the branch's own pull request at
+session start and whenever the branch changes. An open or draft pull request
+on GitHub is asked again every two minutes until it is merged or closed.
+GitLab's merge requests keep the state they were made in: the plugin does not
+use `glab` to ask again.
+
+It runs only `git branch --show-current` and `gh pr view`, makes no network
+request of its own and writes no files. The details are in
+[pr-status/README.md](pr-status/README.md).
+
+### Install pr-status by asking Claude
+
+Paste this into a session on any machine. Claude cannot type `/reload-plugins`,
+so it asks you to.
+
+<details>
+<summary>Prompt: install <code>pr-status</code></summary>
+
+```text
+Install the `pr-status` plugin from the `claude-mods` marketplace (GitHub:
+l0cu/claude-mods), the latest version on `main`. Use only the `claude plugin`
+command from the shell; do not edit anything under `~/.claude` by hand.
+
+1. Run `claude --version`. If `claude` is not on the PATH, stop and tell me to
+   type these myself, then `/reload-plugins`:
+     /plugin marketplace add l0cu/claude-mods
+     /plugin install pr-status@claude-mods
+2. Run `claude plugin marketplace list --json` and look for `claude-mods`:
+   - missing: `claude plugin marketplace add l0cu/claude-mods`
+   - there with `source: github` and `repo: l0cu/claude-mods`: go on
+   - pointing anywhere else: stop and tell me.
+3. Run `claude plugin marketplace update claude-mods`.
+4. Read `version` from
+   `<claude-mods installLocation>/pr-status/.claude-plugin/plugin.json`:
+   that is the version on GitHub now.
+5. Run `claude plugin list --json` and look for `pr-status@claude-mods`:
+   - missing: `claude plugin install pr-status@claude-mods`
+   - an older version: `claude plugin update pr-status@claude-mods`
+   - the same version: nothing to install.
+   If a command asks you to confirm a marketplace-declared command, do not pass
+   `-y`: show it to me and wait.
+6. Run `claude plugin list --json` again and check that
+   `pr-status@claude-mods` has the version from step 4 and `enabled: true`.
+7. Run `gh --version` and `gh auth status`, and tell me whether `gh` is there
+   and signed in: without it, the plugin finds only the pull requests made from
+   the session, and does not follow their state.
+8. Tell me the version before, the version now and the version on GitHub, and
+   ask me to type `/reload-plugins` in this session: you cannot type that
+   command yourself. Once I have, a branch with a pull request shows its icon
+   and number at the right of the prompt's footer (in VS Code, in the band
+   above the prompt).
+```
+
+</details>
+
+---
+
 ## Releasing a new version (maintainers)
 
 `main` is what users get, from this marketplace and from the plugin directory,
 so changes reach it only through a pull request.
 
-Each plugin lives in its own folder (`usage/`, `e2e-progress/`), the one its
-entry in `.claude-plugin/marketplace.json` names; a new plugin is added there.
+Each plugin lives in its own folder (`usage/`, `e2e-progress/`,
+`pr-status/`), the one its entry in `.claude-plugin/marketplace.json` names; a
+new plugin is added there.
 
 1. On a branch, change the plugin in its folder and run its tests:
    `claude plugin test <plugin>`.

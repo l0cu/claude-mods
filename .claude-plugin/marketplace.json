@@ -4,7 +4,7 @@
     "name": "l0cu"
   },
   "metadata": {
-    "description": "Mods for Claude Code: changes to its interface, such as a usage band and a Playwright progress band above the prompt"
+    "description": "Mods for Claude Code: changes to its interface, such as a usage band, a Playwright progress band and the branch's pull request beside the prompt"
   },
   "plugins": [
     {
@@ -16,6 +16,11 @@
       "name": "e2e-progress",
       "source": "./e2e-progress",
       "description": "A yellow band above the prompt with the progress of a Playwright run started from the session: tests done of the total, failures, flaky tests, time and the test running; its own reporter is added to the run, no project file changes"
+    },
+    {
+      "name": "pr-status",
+      "source": "./pr-status",
+      "description": "The pull request (GitHub) or merge request (GitLab) of the session's branch, as its state's icon (open, draft, merged, closed) and a link to it: at the right of the prompt's footer in the terminal and Claude Code Desktop, in the band above the prompt in VS Code"
     }
   ]
 }

@@ -2,19 +2,22 @@
 
 [English](README.md) · **Català**
 
-Un marketplace de plugins per a Claude Code amb **dos plugins**. Cadascun
-s'instal·la per separat: pots instal·lar-ne un o tots dos.
+Un marketplace de plugins per a Claude Code amb **tres plugins**. Cadascun
+s'instal·la per separat: pots instal·lar-ne els que vulguis.
 
 | Plugin | Què mostra | Instal·lació |
 | --- | --- | --- |
 | **[usage](#usage)** | Una banda a sobre del quadre de text amb el consum del teu pla: les finestres de 5 hores i setmanal, i la de Fable | `/plugin install usage@claude-mods` |
 | **[e2e-progress](#e2e-progress)** | Una banda groga a sobre del quadre de text amb el progrés d'una execució de Playwright | `/plugin install e2e-progress@claude-mods` |
+| **[pr-status](#pr-status)** | El pull request o merge request de la branca, amb la icona del seu estat i un enllaç | `/plugin install pr-status@claude-mods` |
 
 - [Inici ràpid](#inici-ràpid): afegir el marketplace, instal·lar, actualitzar
 - [usage](#usage): què mostra, què llegeix i què envia, instal·lar-lo o
   actualitzar-lo demanant-ho a Claude
 - [e2e-progress](#e2e-progress): què mostra, com funciona, instal·lar-lo
   demanant-ho a Claude
+- [pr-status](#pr-status): què mostra, on, com troba el pull request,
+  instal·lar-lo demanant-ho a Claude
 - [Publicar una versió nova (mantenidors)](#publicar-una-versió-nova-mantenidors)
 
 ## Inici ràpid
@@ -28,18 +31,19 @@ plugins que vulguis:
 /plugin marketplace add l0cu/claude-mods
 /plugin install usage@claude-mods
 /plugin install e2e-progress@claude-mods
+/plugin install pr-status@claude-mods
 ```
 
 Després, `/reload-plugins` o obre una sessió nova (e2e-progress posa les seves
 variables en obrir-se una sessió).
 
 Cada plugin té també un prompt que pots enganxar en una sessió perquè Claude
-l'instal·li i el comprovi: mira'ls a [usage](#usage) i a
-[e2e-progress](#e2e-progress).
+l'instal·li i el comprovi: mira'ls a [usage](#usage), a
+[e2e-progress](#e2e-progress) i a [pr-status](#pr-status).
 
 ### Actualització
 
-Una sola ordre actualitza tots dos plugins:
+Una sola ordre actualitza tots els plugins:
 
 ```
 /plugin marketplace update claude-mods
@@ -274,13 +278,89 @@ editis a mà res de `~/.claude`.
 
 ---
 
+## pr-status
+
+`pr-status@claude-mods` · carpeta [`pr-status/`](pr-status/) ·
+[CHANGELOG](CHANGELOG.md) · [README complet](pr-status/README.md)
+
+El pull request (GitHub) o merge request (GitLab) de la branca de la sessió,
+amb la icona de GitHub del seu estat (obert, esborrany, fusionat, tancat) i el
+seu número (`#97`, `!12`), que hi enllaça.
+
+- **Terminal i Claude Code Desktop:** a la dreta del peu del quadre de text,
+  després dels modes de la sessió. El terminal no dibuixa la icona: el número
+  pren el color de l'estat.
+- **VS Code:** una fila de la banda a sobre del quadre de text, perquè VS Code
+  no dona als plugins cap lloc al peu del quadre de text.
+
+### Com el troba
+
+Agafa l'enllaç que `gh pr create`, `glab mr create` o `git push` escriuen a la
+sessió, i demana a `gh pr view` el pull request de la branca en començar la
+sessió i cada cop que la branca canvia. Un pull request obert o en esborrany a
+GitHub es torna a consultar cada dos minuts fins que es fusiona o es tanca. Els
+merge requests de GitLab es queden amb l'estat amb què es van crear: el plugin
+no fa servir `glab` per tornar-los a consultar.
+
+Només executa `git branch --show-current` i `gh pr view`, no fa cap petició de
+xarxa pròpia i no escriu cap fitxer. Els detalls són a
+[pr-status/README.md](pr-status/README.md).
+
+### Instal·lar pr-status demanant-ho a Claude
+
+Enganxa això en una sessió de qualsevol màquina. Claude no pot escriure
+`/reload-plugins`, així que t'ho demana.
+
+<details>
+<summary>Prompt: instal·lar <code>pr-status</code></summary>
+
+```text
+Instal·la el plugin `pr-status` del marketplace `claude-mods` (GitHub:
+l0cu/claude-mods), la darrera versió de `main`. Fes servir només l'ordre
+`claude plugin` des del shell; no editis res de `~/.claude` a mà.
+
+1. Executa `claude --version`. Si `claude` no és al PATH, para i digues-me que
+   escrigui jo aquestes ordres, i després `/reload-plugins`:
+     /plugin marketplace add l0cu/claude-mods
+     /plugin install pr-status@claude-mods
+2. Executa `claude plugin marketplace list --json` i busca `claude-mods`:
+   - si no hi és: `claude plugin marketplace add l0cu/claude-mods`
+   - si hi és amb `source: github` i `repo: l0cu/claude-mods`: continua
+   - si apunta a qualsevol altre lloc: para i digues-m'ho.
+3. Executa `claude plugin marketplace update claude-mods`.
+4. Llegeix `version` de
+   `<installLocation de claude-mods>/pr-status/.claude-plugin/plugin.json`:
+   és la versió que hi ha ara a GitHub.
+5. Executa `claude plugin list --json` i busca `pr-status@claude-mods`:
+   - si no hi és: `claude plugin install pr-status@claude-mods`
+   - si té una versió més antiga: `claude plugin update pr-status@claude-mods`
+   - si té la mateixa versió: no cal instal·lar res.
+   Si una ordre et demana confirmar una ordre declarada pel marketplace, no
+   passis `-y`: ensenya-me-la i espera.
+6. Torna a executar `claude plugin list --json` i comprova que
+   `pr-status@claude-mods` té la versió del pas 4 i `enabled: true`.
+7. Executa `gh --version` i `gh auth status`, i digues-me si `gh` hi és i té la
+   sessió iniciada: sense, el plugin només troba els pull requests creats des
+   de la sessió, i no en segueix l'estat.
+8. Digues-me la versió d'abans, la d'ara i la de GitHub, i demana'm que escrigui
+   `/reload-plugins` en aquesta sessió: tu no pots escriure aquesta ordre. Un
+   cop fet, una branca amb un pull request mostra la seva icona i el seu número
+   a la dreta del peu del quadre de text (a VS Code, a la banda a sobre del
+   quadre de text).
+```
+
+</details>
+
+---
+
 ## Publicar una versió nova (mantenidors)
 
 `main` és el que reben els usuaris, des d'aquest marketplace i des del
 directori de plugins, així que els canvis només hi arriben amb un pull request.
 
-Cada plugin és a la seva carpeta (`usage/`, `e2e-progress/`), la que diu la
-seva entrada a `.claude-plugin/marketplace.json`; un plugin nou s'hi afegeix.
+Cada plugin és a la seva carpeta (`usage/`, `e2e-progress/`, `pr-status/`), la
+que diu la seva entrada a `.claude-plugin/marketplace.json`; un plugin nou s'hi
+afegeix.
 
 1. En una branca, fes el canvi al plugin, dins de la seva carpeta, i passa'n
    els tests: `claude plugin test <plugin>`.
