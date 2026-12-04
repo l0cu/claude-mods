@@ -355,8 +355,8 @@ Each plugin lives in its own folder (`usage/`, `e2e-progress/`,
 new plugin is added there.
 
 1. Open an issue for the change, a sub-issue of its epic on the
-   [claude-mods board](https://github.com/users/l0cu/projects/3) (the templates
-   are in `.github/ISSUE_TEMPLATE/`). On its branch,
+   [claude-mods board](https://github.com/users/l0cu/projects/3) (a `type: fix`
+   may stand alone; the templates are in `.github/ISSUE_TEMPLATE/`). On its branch,
    `<issue>-<type>-<slug>`, change the plugin in its folder and run its tests:
    `claude plugin test <plugin>`.
 2. Raise `version` in `<plugin>/.claude-plugin/plugin.json`: the last number

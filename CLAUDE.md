@@ -16,8 +16,10 @@ Talk to the user in Catalan. Code, commits, pull requests and the English docs s
    `plans/<issue>-<type>-<slug>.md` ([plans/README.md](plans/README.md)), opened in VS Code
    (`code <file>`) so the user can follow it. Wait for the user's explicit approval.
 4. **Every task, one after another.** Once the plan is approved, implement, verify and commit
-   each task (one commit per task, without asking, ending with `Refs #<issue>`; the task
-   ticked in the plan with its commit), without stopping between them.
+   each task (one commit per task, without asking; the task ticked in the plan with its
+   commit), without stopping between them. A commit's subject is `<plugin or area>: <summary>`
+   (`pr-status: …`, `Harness: …`), and its last lines are `Refs #<issue>` and then the
+   `Co-Authored-By` trailer.
    - **Stop and say so** when something found on the way would change the approach or a task.
      Never adjust a task quietly.
    - **Stop and ask** at any doubt the plan does not settle. Never guess what the user wants.

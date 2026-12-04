@@ -366,8 +366,8 @@ que diu la seva entrada a `.claude-plugin/marketplace.json`; un plugin nou s'hi
 afegeix.
 
 1. Obre una issue per al canvi, sub-issue de la seva èpica al
-   [tauler claude-mods](https://github.com/users/l0cu/projects/3) (les plantilles
-   són a `.github/ISSUE_TEMPLATE/`). A la seva branca,
+   [tauler claude-mods](https://github.com/users/l0cu/projects/3) (un
+   `type: fix` pot anar sol; les plantilles són a `.github/ISSUE_TEMPLATE/`). A la seva branca,
    `<issue>-<tipus>-<slug>`, fes el canvi al plugin, dins de la seva carpeta, i
    passa'n els tests: `claude plugin test <plugin>`.
 2. Puja la `version` de `<plugin>/.claude-plugin/plugin.json`: l'últim número
