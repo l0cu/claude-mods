@@ -38,3 +38,4 @@ Every issue gets an approved, ordered task list before any code:
 One line per plan, by issue number:
 
 - [#17](17-chore-epics-and-issues.md) · chore(harness): epics, issues, a board and plans
+- [#21](21-docs-install-prompts-from-github.md) · docs(docs): every plugin's install prompt reinstalls it from GitHub
