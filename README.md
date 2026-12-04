@@ -12,12 +12,12 @@ on its own: install any of them.
 | **[pr-status](#pr-status)** | The branch's pull or merge request, as its state's icon and a link to it | `/plugin install pr-status@claude-mods` |
 
 - [Quick start](#quick-start): add the marketplace, install, update
-- [usage](#usage): what it shows, what it reads and sends, install or update it
-  by asking Claude
-- [e2e-progress](#e2e-progress): what it shows, how it works, install it by
-  asking Claude
+- [usage](#usage): what it shows, what it reads and sends, install it from
+  GitHub or update it by asking Claude
+- [e2e-progress](#e2e-progress): what it shows, how it works, install it from
+  GitHub by asking Claude
 - [pr-status](#pr-status): what it shows, where, how it finds the pull
-  request, install it by asking Claude
+  request, install it from GitHub by asking Claude
 - [Releasing a new version (maintainers)](#releasing-a-new-version-maintainers)
 
 ## Quick start

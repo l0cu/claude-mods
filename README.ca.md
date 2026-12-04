@@ -12,12 +12,12 @@ s'instal·la per separat: pots instal·lar-ne els que vulguis.
 | **[pr-status](#pr-status)** | El pull request o merge request de la branca, amb la icona del seu estat i un enllaç | `/plugin install pr-status@claude-mods` |
 
 - [Inici ràpid](#inici-ràpid): afegir el marketplace, instal·lar, actualitzar
-- [usage](#usage): què mostra, què llegeix i què envia, instal·lar-lo o
-  actualitzar-lo demanant-ho a Claude
-- [e2e-progress](#e2e-progress): què mostra, com funciona, instal·lar-lo
-  demanant-ho a Claude
+- [usage](#usage): què mostra, què llegeix i què envia, instal·lar-lo des de
+  GitHub o actualitzar-lo demanant-ho a Claude
+- [e2e-progress](#e2e-progress): què mostra, com funciona, instal·lar-lo des
+  de GitHub demanant-ho a Claude
 - [pr-status](#pr-status): què mostra, on, com troba el pull request,
-  instal·lar-lo demanant-ho a Claude
+  instal·lar-lo des de GitHub demanant-ho a Claude
 - [Publicar una versió nova (mantenidors)](#publicar-una-versió-nova-mantenidors)
 
 ## Inici ràpid
