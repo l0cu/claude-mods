@@ -277,18 +277,18 @@ the shell; do not edit anything under `~/.claude` by hand.
    `/reload-plugins` in this session and reply "done": you cannot type that
    command yourself. Wait for my reply.
 10. When I reply, run a new shell command that prints the environment variables
-   `PW_TEST_REPORTER` and `E2E_PROGRESS_FILE`:
-   - both set, `PW_TEST_REPORTER` ending in
-     `e2e-progress/<version from step 6>/hooks/progress-reporter.mjs` (either
-     slash) and `E2E_PROGRESS_FILE` ending in `progress-<this session's id>.json`:
-     tell me the plugin is active here, and that a Playwright run I start from
-     this session (`npx playwright test`, `npm run e2e`…) shows a yellow band
-     above the prompt.
-   - not set, or pointing at another version: tell me the plugin is installed
-     but this session has not taken it, and that I must open a new session
-     (terminal, VS Code or Desktop) for it to be active.
-   Do not set those variables yourself: the band reads the file only when the
-   plugin set them.
+    `PW_TEST_REPORTER` and `E2E_PROGRESS_FILE`:
+    - both set, `PW_TEST_REPORTER` ending in
+      `e2e-progress/<version from step 6>/hooks/progress-reporter.mjs` (either
+      slash) and `E2E_PROGRESS_FILE` ending in `progress-<this session's id>.json`:
+      tell me the plugin is active here, and that a Playwright run I start from
+      this session (`npx playwright test`, `npm run e2e`…) shows a yellow band
+      above the prompt.
+    - not set, or pointing at another version: tell me the plugin is installed
+      but this session has not taken it, and that I must open a new session
+      (terminal, VS Code or Desktop) for it to be active.
+    Do not set those variables yourself: the band reads the file only when the
+    plugin set them.
 ```
 
 </details>
@@ -379,12 +379,12 @@ only the `claude plugin` command from the shell; do not edit anything under
    and signed in: without it, the plugin finds only the pull requests made from
    the session, and does not follow their state.
 10. Tell me what you found, what you uninstalled or removed, and the version
-   before, the version now and the version on GitHub. If step 3 listed other
-   plugins, tell me to install them again from GitHub. Remind me to check in
-   `/plugin` that auto-update is on for `claude-mods`, and ask me to type
-   `/reload-plugins` in this session: you cannot type that command yourself.
-   Once I have, a branch with a pull request shows its icon and number at the
-   right of the prompt's footer (in VS Code, in the band above the prompt).
+    before, the version now and the version on GitHub. If step 3 listed other
+    plugins, tell me to install them again from GitHub. Remind me to check in
+    `/plugin` that auto-update is on for `claude-mods`, and ask me to type
+    `/reload-plugins` in this session: you cannot type that command yourself.
+    Once I have, a branch with a pull request shows its icon and number at the
+    right of the prompt's footer (in VS Code, in the band above the prompt).
 ```
 
 </details>

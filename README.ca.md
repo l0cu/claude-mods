@@ -232,7 +232,7 @@ Enganxa això en una sessió de qualsevol màquina. Claude instal·la
 instal·lat des d'un altre lloc (una carpeta local, un altre marketplace o
 repositori), Claude el desinstal·la i el torna a instal·lar des de GitHub;
 abans de treure un marketplace t'ho pregunta. Claude no pot escriure
-`/reload-plugins`, així que te'l demana i després comprova si la sessió ha
+`/reload-plugins`, així que t'ho demana i després comprova si la sessió ha
 agafat el plugin o en cal una de nova.
 
 <details>
@@ -274,9 +274,9 @@ comprova que funciona en aquesta sessió. Fes servir només l'ordre
    és la versió que hi ha ara a GitHub.
 7. Executa `claude plugin list --json` i busca `e2e-progress@claude-mods`:
    - si no hi és: `claude plugin install e2e-progress@claude-mods`
-   - si hi és amb una versió més antiga:
+   - si té una versió més antiga:
      `claude plugin update e2e-progress@claude-mods`
-   - si ja té la mateixa versió: no cal instal·lar res.
+   - si té la mateixa versió: no cal instal·lar res.
    Si alguna ordre et demana confirmar una ordre declarada pel marketplace, no
    passis `-y`: ensenya-me-la i espera.
 8. Torna a executar les dues llistes i comprova: `claude-mods` té
@@ -291,19 +291,19 @@ comprova que funciona en aquesta sessió. Fes servir només l'ordre
    i que et contesti "fet": tu no pots escriure aquesta ordre. Espera la meva
    resposta.
 10. Quan et contesti, executa una ordre de shell nova que mostri les variables
-   d'entorn `PW_TEST_REPORTER` i `E2E_PROGRESS_FILE`:
-   - si hi són totes dues, `PW_TEST_REPORTER` acaba en
-     `e2e-progress/<versió del pas 6>/hooks/progress-reporter.mjs` (amb
-     qualsevol barra) i `E2E_PROGRESS_FILE` acaba en
-     `progress-<id d'aquesta sessió>.json`: digues-me que el plugin ja és actiu
-     aquí, i que una execució de Playwright que comenci des d'aquesta sessió
-     (`npx playwright test`, `npm run e2e`…) mostra una banda groga sobre el
-     prompt.
-   - si no hi són, o apunten a una altra versió: digues-me que el plugin està
-     instal·lat però aquesta sessió no l'ha agafat, i que he d'obrir una sessió
-     nova (terminal, VS Code o Desktop) perquè sigui actiu.
-   No posis tu aquestes variables: la banda només llegeix el fitxer quan les ha
-   posades el plugin.
+    d'entorn `PW_TEST_REPORTER` i `E2E_PROGRESS_FILE`:
+    - si hi són totes dues, `PW_TEST_REPORTER` acaba en
+      `e2e-progress/<versió del pas 6>/hooks/progress-reporter.mjs` (amb
+      qualsevol barra) i `E2E_PROGRESS_FILE` acaba en
+      `progress-<id d'aquesta sessió>.json`: digues-me que el plugin ja és actiu
+      aquí, i que una execució de Playwright que comenci des d'aquesta sessió
+      (`npx playwright test`, `npm run e2e`…) mostra una banda groga sobre el
+      prompt.
+    - si no hi són, o apunten a una altra versió: digues-me que el plugin està
+      instal·lat però aquesta sessió no l'ha agafat, i que he d'obrir una sessió
+      nova (terminal, VS Code o Desktop) perquè sigui actiu.
+    No posis tu aquestes variables: la banda només llegeix el fitxer quan les ha
+    posades el plugin.
 ```
 
 </details>
@@ -398,13 +398,13 @@ servir només l'ordre `claude plugin` des del shell; no editis a mà res de
    sessió iniciada: sense, el plugin només troba els pull requests creats des
    de la sessió, i no en segueix l'estat.
 10. Respon-me amb el que has trobat, el que has desinstal·lat o tret, i la
-   versió d'abans, la d'ara i la de GitHub. Si el pas 3 ha llistat altres
-   plugins, digues-me que els torni a instal·lar des de GitHub. Recorda'm que
-   comprovi a `/plugin` que l'actualització automàtica de `claude-mods` està
-   activada, i demana'm que escrigui `/reload-plugins` en aquesta sessió: tu
-   no pots escriure aquesta ordre. Un cop fet, una branca amb un pull request
-   mostra la seva icona i el seu número a la dreta del peu del quadre de text
-   (a VS Code, a la banda a sobre del quadre de text).
+    versió d'abans, la d'ara i la de GitHub. Si el pas 3 ha llistat altres
+    plugins, digues-me que els torni a instal·lar des de GitHub. Recorda'm que
+    comprovi a `/plugin` que l'actualització automàtica de `claude-mods` està
+    activada, i demana'm que escrigui `/reload-plugins` en aquesta sessió: tu
+    no pots escriure aquesta ordre. Un cop fet, una branca amb un pull request
+    mostra la seva icona i el seu número a la dreta del peu del quadre de text
+    (a VS Code, a la banda a sobre del quadre de text).
 ```
 
 </details>
