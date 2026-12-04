@@ -37,9 +37,10 @@ Then `/reload-plugins`, or start a new session (e2e-progress sets its
 variables when a session starts).
 
 Each plugin also has a prompt you can paste into a session so Claude installs
-it and checks it: see [usage](#install-usage-from-github-by-asking-claude),
-[e2e-progress](#install-e2e-progress-by-asking-claude) and
-[pr-status](#install-pr-status-by-asking-claude).
+it from GitHub and checks it: see
+[usage](#install-usage-from-github-by-asking-claude),
+[e2e-progress](#install-e2e-progress-from-github-by-asking-claude) and
+[pr-status](#install-pr-status-from-github-by-asking-claude).
 
 ### Update
 
@@ -92,19 +93,20 @@ five minutes; that endpoint is not a documented plugin API and may change.
 
 ### Install usage from GitHub by asking Claude
 
-Paste this into a session on any machine. If `usage` is installed from
-somewhere else (a local folder, another marketplace or repository), Claude
-uninstalls it and installs it again from GitHub; it asks you before removing a
-marketplace.
+Paste this into a session on any machine. Claude installs `usage` from GitHub,
+or updates it if it is older. If it is installed from somewhere else (a local
+folder, another marketplace or repository), Claude uninstalls it and installs
+it again from GitHub; it asks you before removing a marketplace.
 
 <details>
 <summary>Prompt: install <code>usage</code> from GitHub</summary>
 
 ```text
 Make sure the `usage` plugin is installed from the `claude-mods` marketplace on
-GitHub (l0cu/claude-mods), and if it comes from anywhere else, uninstall it and
-install it from there. Use only the `claude plugin` command from the shell; do
-not edit anything under `~/.claude` by hand.
+GitHub (l0cu/claude-mods), at the latest version on `main`, and if it comes
+from anywhere else, uninstall it and install it from there. Use only the
+`claude plugin` command from the shell; do not edit anything under `~/.claude`
+by hand.
 
 1. Run `claude --version`. If `claude` is not on the PATH, stop and tell me to
    type these myself, then `/reload-plugins`:
@@ -115,35 +117,37 @@ not edit anything under `~/.claude` by hand.
    `version` and `scope`, and the source of each of those marketplaces. An
    entry points to GitHub when its marketplace is `claude-mods` and that
    marketplace has `source: github` and `repo: l0cu/claude-mods`.
-3. If the only entry is `usage@claude-mods` and it points to GitHub, tell me
-   it is already installed from GitHub, with its version, and stop: change
-   nothing. If there is no entry at all, go to step 6.
-4. If the `claude-mods` marketplace exists but does not point to GitHub (a
+3. If the `claude-mods` marketplace exists but does not point to GitHub (a
    local folder, another repository, a URL), show me its source and every
    other plugin installed from it (`<name>@claude-mods`), and ask me before
    changing anything: it has to be removed and added again from GitHub. Wait
    for my reply; if I say no, stop.
-5. Uninstall every entry that does not point to GitHub:
+4. Uninstall every entry that does not point to GitHub:
    `claude plugin uninstall usage@<marketplace> --scope <its scope>`. If its
    scope is not `user`, `project` or `local`, or the command fails, show me
    the entry and the error and stop.
-6. If `claude-mods` does not point to GitHub, run
+5. If `claude-mods` does not point to GitHub, run
    `claude plugin marketplace remove claude-mods` (only if I said yes in step
-   4). If it is missing now, run `claude plugin marketplace add l0cu/claude-mods`.
+   3). If it is missing now, run `claude plugin marketplace add l0cu/claude-mods`.
    Then run `claude plugin marketplace update claude-mods`.
-7. Run `claude plugin install usage@claude-mods`. If a command asks you to
-   confirm a marketplace-declared command, do not pass `-y`: show it to me and
-   wait.
+6. Read `version` from
+   `<claude-mods installLocation>/usage/.claude-plugin/plugin.json`: that is
+   the version on GitHub now.
+7. Run `claude plugin list --json` and look for `usage@claude-mods`:
+   - missing: `claude plugin install usage@claude-mods`
+   - an older version: `claude plugin update usage@claude-mods`
+   - the same version: nothing to install.
+   If a command asks you to confirm a marketplace-declared command, do not pass
+   `-y`: show it to me and wait.
 8. Run both lists again and check: `claude-mods` has `source: github` and
    `repo: l0cu/claude-mods`; the only `usage@…` entry is `usage@claude-mods`,
-   with `enabled: true` and the `version` in
-   `<claude-mods installLocation>/usage/.claude-plugin/plugin.json`.
+   with `enabled: true` and the version from step 6.
 9. Tell me what you found, what you uninstalled or removed, and the version
-   installed now. If step 4 listed other plugins, tell me to install them
-   again from GitHub. Remind me to run `/reload-plugins` in each open session
-   (terminal, VS Code and Desktop), or to open new ones, since Claude cannot
-   type that command, and to check in `/plugin` that auto-update is on for
-   `claude-mods`.
+   before, the version now and the version on GitHub. If step 3 listed other
+   plugins, tell me to install them again from GitHub. Remind me to run
+   `/reload-plugins` in each open session (terminal, VS Code and Desktop), or
+   to open new ones, since Claude cannot type that command, and to check in
+   `/plugin` that auto-update is on for `claude-mods`.
 ```
 
 </details>
@@ -213,48 +217,69 @@ It makes no network request, and writes one small progress file per session in
 its data folder. The details, and how to see a run from your own terminal, are
 in [e2e-progress/README.md](e2e-progress/README.md).
 
-### Install e2e-progress by asking Claude
+### Install e2e-progress from GitHub by asking Claude
 
-Paste this into a session on any machine. Claude cannot type `/reload-plugins`,
-so it asks you to, then checks whether the session took the plugin or a new
-one is needed.
+Paste this into a session on any machine. Claude installs `e2e-progress` from
+GitHub, or updates it if it is older. If it is installed from somewhere else (a
+local folder, another marketplace or repository), Claude uninstalls it and
+installs it again from GitHub; it asks you before removing a marketplace.
+Claude cannot type `/reload-plugins`, so it asks you to, then checks whether
+the session took the plugin or a new one is needed.
 
 <details>
-<summary>Prompt: install <code>e2e-progress</code></summary>
+<summary>Prompt: install <code>e2e-progress</code> from GitHub</summary>
 
 ```text
-Install the `e2e-progress` plugin from the `claude-mods` marketplace (GitHub:
-l0cu/claude-mods), the latest version on `main`, and check that it works in
-this session. Use only the `claude plugin` command from the shell; do not edit
-anything under `~/.claude` by hand.
+Make sure the `e2e-progress` plugin is installed from the `claude-mods`
+marketplace on GitHub (l0cu/claude-mods), at the latest version on `main`, and
+if it comes from anywhere else, uninstall it and install it from there; then
+check that it works in this session. Use only the `claude plugin` command from
+the shell; do not edit anything under `~/.claude` by hand.
 
 1. Run `claude --version`. If `claude` is not on the PATH, stop and tell me to
    type these myself, then `/reload-plugins`:
      /plugin marketplace add l0cu/claude-mods
      /plugin install e2e-progress@claude-mods
-2. Run `claude plugin marketplace list --json` and look for `claude-mods`:
-   - missing: `claude plugin marketplace add l0cu/claude-mods`
-   - there with `source: github` and `repo: l0cu/claude-mods`: go on
-   - pointing anywhere else: stop and tell me.
-3. Run `claude plugin marketplace update claude-mods`.
-4. Read `version` from
+2. Run `claude plugin list --json` and `claude plugin marketplace list --json`.
+   Note every installed plugin whose `id` is `e2e-progress@<marketplace>`, with
+   its `version` and `scope`, and the source of each of those marketplaces. An
+   entry points to GitHub when its marketplace is `claude-mods` and that
+   marketplace has `source: github` and `repo: l0cu/claude-mods`.
+3. If the `claude-mods` marketplace exists but does not point to GitHub (a
+   local folder, another repository, a URL), show me its source and every
+   other plugin installed from it (`<name>@claude-mods`), and ask me before
+   changing anything: it has to be removed and added again from GitHub. Wait
+   for my reply; if I say no, stop.
+4. Uninstall every entry that does not point to GitHub:
+   `claude plugin uninstall e2e-progress@<marketplace> --scope <its scope>`. If
+   its scope is not `user`, `project` or `local`, or the command fails, show me
+   the entry and the error and stop.
+5. If `claude-mods` does not point to GitHub, run
+   `claude plugin marketplace remove claude-mods` (only if I said yes in step
+   3). If it is missing now, run `claude plugin marketplace add l0cu/claude-mods`.
+   Then run `claude plugin marketplace update claude-mods`.
+6. Read `version` from
    `<claude-mods installLocation>/e2e-progress/.claude-plugin/plugin.json`:
    that is the version on GitHub now.
-5. Run `claude plugin list --json` and look for `e2e-progress@claude-mods`:
+7. Run `claude plugin list --json` and look for `e2e-progress@claude-mods`:
    - missing: `claude plugin install e2e-progress@claude-mods`
    - an older version: `claude plugin update e2e-progress@claude-mods`
    - the same version: nothing to install.
    If a command asks you to confirm a marketplace-declared command, do not pass
    `-y`: show it to me and wait.
-6. Run `claude plugin list --json` again and check that
-   `e2e-progress@claude-mods` has the version from step 4 and `enabled: true`.
-7. Tell me the version before, the version now and the version on GitHub.
-   Then ask me to type `/reload-plugins` in this session and reply "done":
-   you cannot type that command yourself. Wait for my reply.
-8. When I reply, run a new shell command that prints the environment variables
+8. Run both lists again and check: `claude-mods` has `source: github` and
+   `repo: l0cu/claude-mods`; the only `e2e-progress@…` entry is
+   `e2e-progress@claude-mods`, with `enabled: true` and the version from step 6.
+9. Tell me what you found, what you uninstalled or removed, and the version
+   before, the version now and the version on GitHub. If step 3 listed other
+   plugins, tell me to install them again from GitHub. Remind me to check in
+   `/plugin` that auto-update is on for `claude-mods`. Then ask me to type
+   `/reload-plugins` in this session and reply "done": you cannot type that
+   command yourself. Wait for my reply.
+10. When I reply, run a new shell command that prints the environment variables
    `PW_TEST_REPORTER` and `E2E_PROGRESS_FILE`:
    - both set, `PW_TEST_REPORTER` ending in
-     `e2e-progress/<version from step 4>/hooks/progress-reporter.mjs` (either
+     `e2e-progress/<version from step 6>/hooks/progress-reporter.mjs` (either
      slash) and `E2E_PROGRESS_FILE` ending in `progress-<this session's id>.json`:
      tell me the plugin is active here, and that a Playwright run I start from
      this session (`npx playwright test`, `npm run e2e`…) shows a yellow band
@@ -298,47 +323,68 @@ It runs only `git branch --show-current` and `gh pr view`, makes no network
 request of its own and writes no files. The details are in
 [pr-status/README.md](pr-status/README.md).
 
-### Install pr-status by asking Claude
+### Install pr-status from GitHub by asking Claude
 
-Paste this into a session on any machine. Claude cannot type `/reload-plugins`,
-so it asks you to.
+Paste this into a session on any machine. Claude installs `pr-status` from
+GitHub, or updates it if it is older. If it is installed from somewhere else (a
+local folder, another marketplace or repository), Claude uninstalls it and
+installs it again from GitHub; it asks you before removing a marketplace.
+Claude cannot type `/reload-plugins`, so it asks you to.
 
 <details>
-<summary>Prompt: install <code>pr-status</code></summary>
+<summary>Prompt: install <code>pr-status</code> from GitHub</summary>
 
 ```text
-Install the `pr-status` plugin from the `claude-mods` marketplace (GitHub:
-l0cu/claude-mods), the latest version on `main`. Use only the `claude plugin`
-command from the shell; do not edit anything under `~/.claude` by hand.
+Make sure the `pr-status` plugin is installed from the `claude-mods`
+marketplace on GitHub (l0cu/claude-mods), at the latest version on `main`, and
+if it comes from anywhere else, uninstall it and install it from there. Use
+only the `claude plugin` command from the shell; do not edit anything under
+`~/.claude` by hand.
 
 1. Run `claude --version`. If `claude` is not on the PATH, stop and tell me to
    type these myself, then `/reload-plugins`:
      /plugin marketplace add l0cu/claude-mods
      /plugin install pr-status@claude-mods
-2. Run `claude plugin marketplace list --json` and look for `claude-mods`:
-   - missing: `claude plugin marketplace add l0cu/claude-mods`
-   - there with `source: github` and `repo: l0cu/claude-mods`: go on
-   - pointing anywhere else: stop and tell me.
-3. Run `claude plugin marketplace update claude-mods`.
-4. Read `version` from
+2. Run `claude plugin list --json` and `claude plugin marketplace list --json`.
+   Note every installed plugin whose `id` is `pr-status@<marketplace>`, with
+   its `version` and `scope`, and the source of each of those marketplaces. An
+   entry points to GitHub when its marketplace is `claude-mods` and that
+   marketplace has `source: github` and `repo: l0cu/claude-mods`.
+3. If the `claude-mods` marketplace exists but does not point to GitHub (a
+   local folder, another repository, a URL), show me its source and every
+   other plugin installed from it (`<name>@claude-mods`), and ask me before
+   changing anything: it has to be removed and added again from GitHub. Wait
+   for my reply; if I say no, stop.
+4. Uninstall every entry that does not point to GitHub:
+   `claude plugin uninstall pr-status@<marketplace> --scope <its scope>`. If
+   its scope is not `user`, `project` or `local`, or the command fails, show me
+   the entry and the error and stop.
+5. If `claude-mods` does not point to GitHub, run
+   `claude plugin marketplace remove claude-mods` (only if I said yes in step
+   3). If it is missing now, run `claude plugin marketplace add l0cu/claude-mods`.
+   Then run `claude plugin marketplace update claude-mods`.
+6. Read `version` from
    `<claude-mods installLocation>/pr-status/.claude-plugin/plugin.json`:
    that is the version on GitHub now.
-5. Run `claude plugin list --json` and look for `pr-status@claude-mods`:
+7. Run `claude plugin list --json` and look for `pr-status@claude-mods`:
    - missing: `claude plugin install pr-status@claude-mods`
    - an older version: `claude plugin update pr-status@claude-mods`
    - the same version: nothing to install.
    If a command asks you to confirm a marketplace-declared command, do not pass
    `-y`: show it to me and wait.
-6. Run `claude plugin list --json` again and check that
-   `pr-status@claude-mods` has the version from step 4 and `enabled: true`.
-7. Run `gh --version` and `gh auth status`, and tell me whether `gh` is there
+8. Run both lists again and check: `claude-mods` has `source: github` and
+   `repo: l0cu/claude-mods`; the only `pr-status@…` entry is
+   `pr-status@claude-mods`, with `enabled: true` and the version from step 6.
+9. Run `gh --version` and `gh auth status`, and tell me whether `gh` is there
    and signed in: without it, the plugin finds only the pull requests made from
    the session, and does not follow their state.
-8. Tell me the version before, the version now and the version on GitHub, and
-   ask me to type `/reload-plugins` in this session: you cannot type that
-   command yourself. Once I have, a branch with a pull request shows its icon
-   and number at the right of the prompt's footer (in VS Code, in the band
-   above the prompt).
+10. Tell me what you found, what you uninstalled or removed, and the version
+   before, the version now and the version on GitHub. If step 3 listed other
+   plugins, tell me to install them again from GitHub. Remind me to check in
+   `/plugin` that auto-update is on for `claude-mods`, and ask me to type
+   `/reload-plugins` in this session: you cannot type that command yourself.
+   Once I have, a branch with a pull request shows its icon and number at the
+   right of the prompt's footer (in VS Code, in the band above the prompt).
 ```
 
 </details>

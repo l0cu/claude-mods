@@ -11,12 +11,12 @@ prompt updates an older version instead of stopping. Its separate update prompt 
 with the user: T1 goes in this branch, after the text around the issue's drafts came out in
 English.
 
-**Progress** 1 / 3
+**Progress** 2 / 3
 
 | | Task | Files | Commit |
 |:-:|---|---|---|
-| ✅ | **T1** · `new-issue`: only the drafts are in English; the lines around them are in Catalan | [`new-issue/SKILL.md`](../.claude/skills/new-issue/SKILL.md) | this one |
-| ⬜ | **T2** · The three install prompts in one sequence; e2e-progress's and pr-status's headings become *Install … from GitHub by asking Claude*, their introductions say they reinstall a plugin from elsewhere, and the links to them (the index at the top, *Quick start*) follow | [`README.md`](../README.md) | |
+| ✅ | **T1** · `new-issue`: only the drafts are in English; the lines around them are in Catalan | [`new-issue/SKILL.md`](../.claude/skills/new-issue/SKILL.md) | `6687fe9` |
+| ✅ | **T2** · The three install prompts in one sequence; e2e-progress's and pr-status's headings become *Install … from GitHub by asking Claude*, their introductions say they reinstall a plugin from elsewhere, and the links to them (the index at the top, *Quick start*) follow | [`README.md`](../README.md) | this one |
 | ⬜ | **T3** · The same in Catalan | [`README.ca.md`](../README.ca.md) | |
 
 ✅ done · 🔄 in progress · ⬜ to do
