@@ -5,7 +5,7 @@ description: Use when work on claude-mods needs a GitHub issue before it starts 
 
 # Create and start an issue
 
-The rules are in [CLAUDE.md](../../../CLAUDE.md) (*Issues and epics*, and the
+The rules are in [CLAUDE.md](../../../CLAUDE.md#issues-and-epics) (*Issues and epics*, and the
 branch of *Order of work*). This is the order.
 
 ## 1. Draft, and wait

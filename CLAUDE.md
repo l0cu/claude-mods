@@ -9,18 +9,36 @@ Talk to the user in Catalan. Code, commits, pull requests and the English docs s
 
 ## Order of work
 
-1. **A branch** from an up-to-date `main`, before touching any file.
-2. **A plan before code** for anything beyond a one-line fix: the files and what changes in
-   each, as a list of tasks. Wait for the user's explicit approval (Claude Code: plan mode, or the
-   plan in a message).
-3. **Every task, one after another.** Once the plan is approved, implement, verify and commit
-   each task (one commit per task, without asking), without stopping between them.
+1. **An issue** under its epic ([*Issues and epics*](#issues-and-epics)), its draft approved
+   before it is created. A one-line fix still gets one: it is what the pull request closes.
+2. **A branch** `<issue>-<type>-<slug>` from an up-to-date `main`, before touching any file.
+3. **A plan before code**: the files and what changes in each, as a list of tasks in
+   `plans/<issue>-<type>-<slug>.md` ([plans/README.md](plans/README.md)), opened in VS Code
+   (`code <file>`) so the user can follow it. Wait for the user's explicit approval.
+4. **Every task, one after another.** Once the plan is approved, implement, verify and commit
+   each task (one commit per task, without asking, ending with `Refs #<issue>`; the task
+   ticked in the plan with its commit), without stopping between them.
    - **Stop and say so** when something found on the way would change the approach or a task.
      Never adjust a task quietly.
    - **Stop and ask** at any doubt the plan does not settle. Never guess what the user wants.
-4. **A summary, then the pull request.** Show the commits, what changed, what was found and what
+5. **A summary, then the pull request**, which says `Closes #<issue>`. Show the commits, what changed, what was found and what
    was not verified, and ask for an explicit ok. Only then push and open the pull request; with
    the ok, chain the steps of *Pull requests* without asking again.
+
+## Issues and epics
+
+- Every development is an **epic** (label `epic`): a deliverable that can be closed, never a
+  theme. Its work is split into **sub-issues**, one per pull request, titled
+  `<type>(<scope>): <description>` with one `type: …` label (`feat`, `fix`, `refactor`,
+  `perf`, `docs`, `chore`, `ci`, `test`, `research`); the scope is a plugin's name, or
+  `harness`, `ci` or `docs`. A `type: fix` may stand alone.
+- In English, from `.github/ISSUE_TEMPLATE/`; no milestones, no priorities. Assigned to `l0cu`
+  and on the **claude-mods** board (Status Todo / In Progress / Done). A dependency is written
+  `Blocked by #<n>` in the body.
+- The [`new-issue`](.claude/skills/new-issue/SKILL.md) skill drafts it, waits for the user's
+  approval, creates it, sets it In Progress and makes its branch.
+- An epic is closed when all its sub-issues are closed and its acceptance criteria hold
+  ([`post-merge`](.claude/skills/post-merge/SKILL.md) checks it).
 
 ## Pull requests
 
@@ -75,17 +93,19 @@ its header:
   `gh pr merge`. Text in quotes, a heredoc or a here-string is not read as a command.
 - `claude-post-edit.mjs` runs `check-docs.mjs` after each edit of a Markdown file.
 - `claude-session-start.mjs` (startup and `/clear`) writes where the last session left off.
-  **Your first reply** in a new session begins with a few lines in Catalan from it: the branch
-  and uncommitted changes, the open pull requests and their checks, and any plugin whose
-  installed version is not the one on main. Then answer the user's message.
-- `claude-after-compact.mjs` writes this file and git's state back after a compaction.
+  **Your first reply** in a new session begins with a few lines in Catalan from it: the branch,
+  its task list and uncommitted changes, the issues In Progress, the open pull requests and
+  their checks, the unread notifications, one to three issues to start next with why, and any
+  plugin whose installed version is not the one on main. Then answer the user's message.
+- `claude-after-compact.mjs` writes this file, the branch's task list and git's state back
+  after a compaction.
 
 ## Sessions
 
 - **At a natural break**, say it is a good moment to open a new session: right after a
   `post-merge`, after a plan is approved and before its first task, before unrelated work, or
   when the context is large. Not mid-task with uncommitted changes. Before saying so, make sure
-  the next session needs nothing from this one (the plan committed, what the repository does not
+  the next session needs nothing from this one (the plan in `plans/` committed and up to date, what the repository does not
   hold in memory), and give the sentence to start it with.
 - **When the user corrects how you work**, propose the rule for this file and show the diff
   before applying it.

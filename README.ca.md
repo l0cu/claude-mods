@@ -365,8 +365,11 @@ Cada plugin és a la seva carpeta (`usage/`, `e2e-progress/`, `pr-status/`), la
 que diu la seva entrada a `.claude-plugin/marketplace.json`; un plugin nou s'hi
 afegeix.
 
-1. En una branca, fes el canvi al plugin, dins de la seva carpeta, i passa'n
-   els tests: `claude plugin test <plugin>`.
+1. Obre una issue per al canvi, sub-issue de la seva èpica al
+   [tauler claude-mods](https://github.com/users/l0cu/projects/3) (les plantilles
+   són a `.github/ISSUE_TEMPLATE/`). A la seva branca,
+   `<issue>-<tipus>-<slug>`, fes el canvi al plugin, dins de la seva carpeta, i
+   passa'n els tests: `claude plugin test <plugin>`.
 2. Puja la `version` de `<plugin>/.claude-plugin/plugin.json`: l'últim número
    per a un bugfix (0.6.4 → 0.6.5), el del mig per a una funcionalitat nova
    (0.6.x → 0.7.0). Claude Code només actualitza un plugin si la versió canvia.
@@ -374,12 +377,13 @@ afegeix.
    el que fa el plugin, actualitza també `<plugin>/README.md`: només
    s'instal·la la carpeta del plugin, i per tant és el README que Claude Code
    mostra del plugin instal·lat.
-4. Obre un pull request. El workflow `plugin` comprova el Markdown
-   (`node scripts/check-docs.mjs`: enllaços i àncores, i que els dos README
-   vagin a la par), valida el marketplace i tots els plugins que llista (també
-   amb les comprovacions del directori de plugins), en passa els tests i falla
-   si un plugin ha canviat sense una versió nova i la seva entrada al CHANGELOG
-   (un plugin nou només necessita l'entrada).
+4. Obre un pull request que tanqui la issue (`Closes #<issue>`). El workflow
+   `plugin` comprova el Markdown (`node scripts/check-docs.mjs`: enllaços i
+   àncores, i que els dos README vagin a la par), valida el marketplace i tots
+   els plugins que llista (també amb les comprovacions del directori de
+   plugins), en passa els tests i falla si un plugin ha canviat sense una
+   versió nova i la seva entrada al CHANGELOG (un plugin nou només necessita
+   l'entrada).
 5. Fes-ne el merge. El workflow etiqueta cada versió nova
    `<plugin>--v<versió>`, i el directori de plugins l'agafa de `main` tot sol.
 
