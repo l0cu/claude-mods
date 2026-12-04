@@ -107,7 +107,7 @@ function issues() {
 
   let notes = [];
   try {
-    notes = gh(['api', 'notifications']).filter((n) => n.repository.full_name === repo);
+    notes = gh(['api', '--paginate', '--slurp', 'notifications']).flat().filter((n) => n.repository.full_name === repo);
   } catch {
     notes = null;
   }

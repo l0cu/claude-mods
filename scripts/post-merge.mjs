@@ -1,8 +1,8 @@
 // The mechanical steps after a pull request is merged (.claude/skills/post-merge/SKILL.md):
 // updates main, deletes the local branch, prunes remote branches that are gone, and reports the
-// branch's issue and its epic on the claude-mods board, the version of each plugin the marketplace lists on main in the GitHub repository (read with gh,
-// not from this checkout) and whether the workflow has tagged it, and whether this machine's
-// Claude Code has the marketplace from the GitHub repository and at which commit (Claude Code's
+// branch's issue and its epic on the claude-mods board, the version of each plugin the
+// marketplace lists on main in the GitHub repository (read with gh, not from this checkout) and
+// whether the workflow has tagged it, and whether this machine's Claude Code has the marketplace from the GitHub repository and at which commit (Claude Code's
 // known_marketplaces.json and installed_plugins.json). Changes nothing on GitHub, nor in Claude
 // Code's files.
 // Ported from l0cu/trito's scripts/post-merge.mjs, without its Actions-minutes step: Actions are

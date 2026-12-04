@@ -41,6 +41,8 @@ acceptance criteria. If they all hold, tick them, close the epic with a comment 
 and set it to `Done`:
 
 ```sh
+gh issue view <epic> -R l0cu/claude-mods --json body --jq .body > epic.md   # tick the boxes in it
+gh issue edit <epic> -R l0cu/claude-mods --body-file epic.md
 gh issue close <epic> -R l0cu/claude-mods --comment "<why>"
 gh project item-edit <board> --owner l0cu --url <epic url> --field Status --value Done
 ```

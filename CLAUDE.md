@@ -21,9 +21,10 @@ Talk to the user in Catalan. Code, commits, pull requests and the English docs s
    - **Stop and say so** when something found on the way would change the approach or a task.
      Never adjust a task quietly.
    - **Stop and ask** at any doubt the plan does not settle. Never guess what the user wants.
-5. **A summary, then the pull request**, which says `Closes #<issue>`. Show the commits, what changed, what was found and what
-   was not verified, and ask for an explicit ok. Only then push and open the pull request; with
-   the ok, chain the steps of *Pull requests* without asking again.
+5. **A summary, then the pull request**, which says `Closes #<issue>`. Show the commits, what
+   changed, what was found and what was not verified, and ask for an explicit ok. Only then push
+   and open the pull request; with the ok, chain the steps of *Pull requests* without asking
+   again.
 
 ## Issues and epics
 
@@ -105,7 +106,7 @@ its header:
 - **At a natural break**, say it is a good moment to open a new session: right after a
   `post-merge`, after a plan is approved and before its first task, before unrelated work, or
   when the context is large. Not mid-task with uncommitted changes. Before saying so, make sure
-  the next session needs nothing from this one (the plan in `plans/` committed and up to date, what the repository does not
-  hold in memory), and give the sentence to start it with.
+  the next session needs nothing from this one (the plan in `plans/` committed and up to date,
+  what the repository does not hold in memory), and give the sentence to start it with.
 - **When the user corrects how you work**, propose the rule for this file and show the diff
   before applying it.
