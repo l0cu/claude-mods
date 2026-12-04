@@ -1,7 +1,8 @@
 // What the Claude Code SessionStart hooks put into the agent's context (.claude/settings.json),
 // shared by claude-session-start.mjs and claude-after-compact.mjs. A hook's output is capped at
-// MAX characters, so `compose` cuts the end, with a note, when the parts do not fit.
-// Ported from Batusaki/batusaki-website's scripts/session-context.mjs, without its task lists.
+// MAX characters, so `compose` shortens the parts that may give room, then cuts the end, each
+// with a note, when the parts do not fit.
+// Ported from Batusaki/batusaki-website's scripts/session-context.mjs.
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -40,6 +41,24 @@ export function read(root, file) {
   }
 }
 
+/** The branch's task list: plans/<issue>-<type>-<slug>.md, named like the branch; undefined if none. */
+export function planFile(root, branch) {
+  const issue = branch.match(/^(\d+)-/)?.[1];
+  const dir = path.join(root, 'plans');
+  if (!issue || !fs.existsSync(dir)) return undefined;
+  const name = fs.readdirSync(dir).find((n) => n.startsWith(`${issue}-`) && n.endsWith('.md'));
+  return name && `plans/${name}`;
+}
+
+/** The branch's task list as a part that gives room first when the output is too long. */
+export function planPart(root) {
+  const branch = git(root, ['branch', '--show-current']);
+  const plan = planFile(root, branch);
+  return plan
+    ? { title: `Task list: ${plan}`, body: read(root, plan), cut: 1, file: plan }
+    : { title: 'Task list', body: `No task list for branch ${branch || '(none)'} in plans/.` };
+}
+
 /** The branch and `git status`, which every session hook writes last. */
 export function gitPart(root) {
   const branch = git(root, ['branch', '--show-current']);
@@ -48,10 +67,26 @@ export function gitPart(root) {
 
 const section = (title, body) => `===== ${title} =====\n${body}\n`;
 
-/** Joins an intro and parts into at most `max` characters, cutting the end with a note. */
+/**
+ * Joins an intro and parts into at most `max` characters. Parts with `cut` give room in that
+ * order (1 first); each keeps its start and a note naming its `file`. A part without `cut` is
+ * never shortened and, as a last resort, the end of the whole output is cut.
+ */
 export function compose(intro, parts, max = MAX) {
-  const out = [intro, ...parts.map((p) => section(p.title, p.body))].join('\n');
-  if (out.length <= max) return out;
-  const note = '\n… truncated at the hook\'s limit.';
-  return out.slice(0, max - note.length) + note;
+  const bodies = parts.map((p) => p.body);
+  const render = () => [intro, ...parts.map((p, i) => section(p.title, bodies[i]))].join('\n');
+  const order = parts.map((p, i) => [p.cut, i]).filter(([c]) => c).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
+  for (const i of order) {
+    const over = render().length - max;
+    if (over <= 0) break;
+    const note = `\n… cut to fit the hook's limit: read ${parts[i].file} for the rest.`;
+    const keep = Math.max(0, bodies[i].length - over - note.length);
+    bodies[i] = `${bodies[i].slice(0, keep).trimEnd()}${note}`;
+  }
+  let out = render();
+  if (out.length > max) {
+    const note = '\n… truncated at the hook\'s limit.';
+    out = out.slice(0, max - note.length) + note;
+  }
+  return out;
 }
