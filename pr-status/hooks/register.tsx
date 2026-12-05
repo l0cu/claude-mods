@@ -6,7 +6,7 @@ import type { PullRequest, PullRequestState } from '../types'
 // Change the tag when PullRequest's fields change: it declines what an earlier
 // version stored, which outlives a reload.
 const prAtom = atom({ plugin: 'pr-status', key: 'pr' } as const, null, {
-  shape: 'pr-1',
+  shape: 'pr-2',
 })
 
 // An open or draft pull request on GitHub is asked again this often, so the
@@ -50,13 +50,13 @@ function lastLink(text: string): Link | null {
   return found && { host: found.host, number: found.number, url: found.url }
 }
 
-type GhPr = { number: number; url: string; state: PullRequestState }
+type GhPr = { number: number; url: string; state: PullRequestState; title: string | null }
 
 // `gh pr view`, for the folder's branch or for one pull request. null: gh
 // answered that the branch has none. undefined: gh could not tell (not
 // installed, signed out, offline, or a folder whose remote is not GitHub's).
 async function ghView($: EngineInterface, target?: string): Promise<GhPr | null | undefined> {
-  const argv = ['gh', 'pr', 'view', ...(target ? [target] : []), '--json', 'number,url,state,isDraft']
+  const argv = ['gh', 'pr', 'view', ...(target ? [target] : []), '--json', 'number,url,state,isDraft,title']
   let ran
 
   try {
@@ -70,7 +70,13 @@ async function ghView($: EngineInterface, target?: string): Promise<GhPr | null 
   }
 
   try {
-    const pr = JSON.parse(ran.stdout) as { number?: unknown; url?: unknown; state?: unknown; isDraft?: unknown }
+    const pr = JSON.parse(ran.stdout) as {
+      number?: unknown
+      url?: unknown
+      state?: unknown
+      isDraft?: unknown
+      title?: unknown
+    }
 
     if (typeof pr.number !== 'number' || typeof pr.url !== 'string') {
       return undefined
@@ -79,7 +85,9 @@ async function ghView($: EngineInterface, target?: string): Promise<GhPr | null 
     const state: PullRequestState =
       pr.state === 'MERGED' ? 'merged' : pr.state === 'CLOSED' ? 'closed' : pr.isDraft === true ? 'draft' : 'open'
 
-    return { number: pr.number, url: pr.url, state }
+    const title = typeof pr.title === 'string' && pr.title.trim() !== '' ? pr.title.trim() : null
+
+    return { number: pr.number, url: pr.url, state, title }
   } catch {
     return undefined
   }
@@ -130,7 +138,8 @@ async function lookUp($: EngineInterface) {
   }
 }
 
-// The state of the pull request shown, asked again; GitLab's stay as made.
+// The state and title of the pull request shown, asked again; GitLab's stay
+// as made.
 async function refresh($: EngineInterface) {
   const shown = await read($, prAtom)
 
@@ -141,7 +150,7 @@ async function refresh($: EngineInterface) {
   const found = await ghView($, shown.url)
 
   if (found) {
-    await show($, { ...shown, state: found.state })
+    await show($, { ...shown, state: found.state, title: found.title })
   }
 }
 
@@ -161,7 +170,7 @@ async function follow($: EngineInterface, command: string, output: string) {
     branch = await branchOf($)
     const found = link.host === 'github' ? await ghView($, link.url) : undefined
     const state: PullRequestState = found?.state ?? (/--draft\b/.test(command) ? 'draft' : 'open')
-    await show($, { ...link, state, branch: branch ?? null })
+    await show($, { ...link, state, title: found?.title ?? null, branch: branch ?? null })
 
     return
   }

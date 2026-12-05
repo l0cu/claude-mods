@@ -41,3 +41,4 @@ One line per plan, by issue number:
 - [#17](17-chore-epics-and-issues.md) · chore(harness): epics, issues, a board and plans
 - [#21](21-docs-install-prompts-from-github.md) · docs(docs): every plugin's install prompt reinstalls it from GitHub
 - [#23](23-chore-issues-in-catalan.md) · chore(harness): les issues, les èpiques i els plans, en català
+- [#25](25-feat-pr-status-title.md) · feat(pr-status): el badge mostra el títol de la pull request
