@@ -4,6 +4,13 @@ Versions of the plugins in this marketplace, each under `## <plugin>
 <version>`. Each release is tagged `<plugin>--v<version>` (`usage-v<version>`
 up to usage 0.6.4).
 
+## pr-status 0.2.1
+
+- A merged or closed pull request stays two seconds once its branch is left
+  (after a merge, a switch to `main`), so the state it ended in is seen; then
+  the new branch's badge, or none, takes its place. A badge made in those two
+  seconds shows at once, and an open or draft one gives way at once as before.
+
 ## pr-status 0.2.0
 
 - The pull request's title after its number (`#97 <title>`), read with its

@@ -316,7 +316,8 @@ its number alone.
 It takes the link that `gh pr create`, `glab mr create` or `git push` prints
 in the session, and asks `gh pr view` for the branch's own pull request at
 session start and whenever the branch changes. An open or draft pull request
-on GitHub is asked again every two minutes until it is merged or closed.
+on GitHub is asked again every two minutes until it is merged or closed, and
+once merged or closed it stays two seconds after its branch is left.
 GitLab's merge requests keep the state they were made in: the plugin does not
 use `glab` to ask again.
 
