@@ -1,22 +1,23 @@
 # plans/ — the task list of each issue
 
 Every issue gets an approved, ordered task list before any code:
-`<issue>-<type>-<slug>.md`, named like its branch ([CLAUDE.md](../CLAUDE.md#order-of-work)).
+`<issue>-<type>-<slug>.md`, named like its branch ([CLAUDE.md](../CLAUDE.md#order-of-work)). It is
+written in Catalan, like its issue; a plan made before #23 stays in English.
 
 ```markdown
-# #<issue> · <issue title>
+# #<issue> · <títol de la issue>
 
-**Branch** `<issue>-<type>-<slug>` · **Epic** #<epic>
+**Branca** `<issue>-<type>-<slug>` · **Èpica** #<èpica>
 
-**Progress** <done> / <total>
+**Progrés** <fetes> / <total>
 
-| | Task | Files | Commit |
+| | Tasca | Fitxers | Commit |
 |:-:|---|---|---|
-| ✅ | **T1** · <task> | `<file>` | `<hash>` |
-| 🔄 | **T2** · <task> | [`<doc>.md`](<relative path>) | |
-| ⬜ | **T3** · <task> | `<file>` | |
+| ✅ | **T1** · <tasca> | `<fitxer>` | `<hash>` |
+| 🔄 | **T2** · <tasca> | [`<doc>.md`](<camí relatiu>) | |
+| ⬜ | **T3** · <tasca> | `<fitxer>` | |
 
-✅ done · 🔄 in progress · ⬜ to do
+✅ feta · 🔄 en curs · ⬜ per fer
 ```
 
 - A table, not a `- [ ]` checklist: it reads well in the editor's preview and on GitHub alike.
@@ -27,8 +28,8 @@ Every issue gets an approved, ordered task list before any code:
   the [index](#index) below (`node scripts/check-docs.mjs` fails on a plan the index does not
   link).
 - Each task is marked done, with its commit hash, in the commit that completes it (or right
-  after), and **Progress** is updated. A commit cannot hold its own hash: the task's row says
-  "this one" until the next commit fills it in.
+  after), and **Progrés** is updated. A commit cannot hold its own hash: the task's row says
+  "aquest" until the next commit fills it in.
 - A rebase rewrites the hashes: refresh them in the same session
   (`git log --format='%h %s' origin/main..HEAD` lists the new ones by subject).
 - Kept after the merge as the record of how the issue was done.
@@ -39,3 +40,4 @@ One line per plan, by issue number:
 
 - [#17](17-chore-epics-and-issues.md) · chore(harness): epics, issues, a board and plans
 - [#21](21-docs-install-prompts-from-github.md) · docs(docs): every plugin's install prompt reinstalls it from GitHub
+- [#23](23-chore-issues-in-catalan.md) · chore(harness): les issues, les èpiques i els plans, en català

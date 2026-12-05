@@ -4,8 +4,9 @@ A Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) with three 
 its own folder: `usage/`, `e2e-progress/` and `pr-status/`. What they do, and how a version is
 released, is in [README.md](README.md).
 
-Talk to the user in Catalan. Code, commits, pull requests and the English docs stay in English;
-[README.ca.md](README.ca.md) is the Catalan translation of README.md and says the same.
+Talk to the user in Catalan, and write issues, epics and their plans in Catalan. Code, commits,
+pull requests and the English docs stay in English; [README.ca.md](README.ca.md) is the Catalan
+translation of README.md and says the same.
 
 ## Order of work
 
@@ -21,7 +22,8 @@ Talk to the user in Catalan. Code, commits, pull requests and the English docs s
    (`pr-status: …`, `Harness: …`), and its last lines are `Refs #<issue>` and then the
    `Co-Authored-By` trailer.
    - **Stop and say so** when something found on the way would change the approach or a task.
-     Never adjust a task quietly.
+     Never adjust a task quietly. A task the user adds or changes goes into the plan, and into
+     the issue's body (what changes and its acceptance criteria), before it is done.
    - **Stop and ask** at any doubt the plan does not settle. Never guess what the user wants.
 5. **A summary, then the pull request**, which says `Closes #<issue>`. Show the commits, what
    changed, what was found and what was not verified, and ask for an explicit ok. Only then push
@@ -35,9 +37,13 @@ Talk to the user in Catalan. Code, commits, pull requests and the English docs s
   `<type>(<scope>): <description>` with one `type: …` label (`feat`, `fix`, `refactor`,
   `perf`, `docs`, `chore`, `ci`, `test`, `research`); the scope is a plugin's name, or
   `harness`, `ci` or `docs`. A `type: fix` may stand alone.
-- In English, from `.github/ISSUE_TEMPLATE/`; no milestones, no priorities. Assigned to `l0cu`
-  and on the **claude-mods** board (Status Todo / In Progress / Done). A dependency is written
-  `Blocked by #<n>` in the body.
+- In Catalan, from `.github/ISSUE_TEMPLATE/`, and so is every new comment on one, an older
+  issue's too. An issue's title keeps its `<type>(<scope>)` prefix, an epic's its
+  `<plugin or area>:` as in a commit's subject (`pr-status:`, `Harness:`); the labels and the
+  branch's `<slug>` stay in English. An issue made before #23 keeps its English title and body,
+  and what is added to its body is in English too.
+  No milestones, no priorities. Assigned to `l0cu` and on the **claude-mods** board (Status
+  Todo / In Progress / Done). A dependency is written `Bloquejada per #<n>` in the body.
 - The [`new-issue`](.claude/skills/new-issue/SKILL.md) skill drafts it, waits for the user's
   approval, creates it, sets it In Progress and makes its branch.
 - An epic is closed when all its sub-issues are closed and its acceptance criteria hold

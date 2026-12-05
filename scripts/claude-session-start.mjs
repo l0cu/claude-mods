@@ -1,10 +1,11 @@
 // Claude Code SessionStart hook, matchers "startup" and "clear" (.claude/settings.json): writes
 // where the last session left off (with the branch's task list progress and the issues In
 // Progress), the open pull requests and their checks, the repository's unread notifications, the
-// issues ready to start, and each plugin's version on main against what this machine's Claude Code
-// has installed. Stdout becomes the agent's context; its first reply turns it into a short summary
-// for the user (CLAUDE.md, "Harness"). Reads GitHub through the user's own `gh`; without it, or
-// offline, it says so. Always exits 0.
+// issues ready to start (blocked by no open issue its body names as `Bloquejada per #<n>`, or the
+// older `Blocked by #<n>`), and each plugin's version on main against what this machine's Claude
+// Code has installed. Stdout becomes the agent's context; its first reply turns it into a short
+// summary for the user (CLAUDE.md, "Harness"). Reads GitHub through the user's own `gh`;
+// without it, or offline, it says so. Always exits 0.
 // Ported from Batusaki/batusaki-website's scripts/claude-session-start.mjs, without its
 // milestones, priorities and team content.
 
@@ -21,11 +22,14 @@ const root = projectRoot(await readInput());
 const lines = (text) => text.split('\n').filter(Boolean);
 const indent = (list) => list.map((l) => `  ${l}`).join('\n') || '  (none)';
 
-/** The branch's task list and its **Progress** line, as a note after the branch's name. */
+/**
+ * The branch's task list and its **Progrés** line (**Progress** in a plan before #23), as a note
+ * after the branch's name.
+ */
 function progressOf(branch) {
   const plan = planFile(root, branch);
   if (!plan) return '';
-  const line = fs.readFileSync(path.join(root, plan), 'utf8').match(/\*\*Progress\*\*\s*([^\n]+)/)?.[1];
+  const line = fs.readFileSync(path.join(root, plan), 'utf8').match(/\*\*(?:Progrés|Progress)\*\*\s*([^\n]+)/)?.[1];
   return line ? ` (task list ${plan}: ${line.trim()})` : ` (task list ${plan})`;
 }
 
@@ -116,7 +120,7 @@ function issues() {
   parts.push({ title: 'Unread notifications for this repository', body: indent(todos) });
 
   // Ready to start: Todo (or not on the board) and blocked by no open issue; by epic, then number.
-  const blockers = (i) => [...(i.body ?? '').matchAll(/Blocked by #(\d+)/gi)].map((m) => Number(m[1])).filter((n) => open.has(n));
+  const blockers = (i) => [...(i.body ?? '').matchAll(/(?:Bloquejada per|Blocked by) #(\d+)/gi)].map((m) => Number(m[1])).filter((n) => open.has(n));
   const todo = work.filter((i) => ['Todo', 'not on the board'].includes(status(i)));
   const ready = todo
     .filter((i) => !blockers(i).length)

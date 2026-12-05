@@ -1,30 +1,31 @@
 ---
-name: Epic
-about: A deliverable that can be closed, split into issues (sub-issues)
-title: '<plugin or area>: <concrete result>'
+name: Èpica
+about: Un lliurable que es pot tancar, dividit en issues (sub-issues)
+title: '<plugin o àrea>: <resultat concret>'
 labels: epic
 ---
 
-<!-- No type label, no milestone, no priority. Its issues are linked as sub-issues. -->
+<!-- En català. Sense etiqueta de tipus, sense fita, sense prioritat. Les seves issues s'hi
+     enllacen com a sub-issues. -->
 
-## Goal
+## Objectiu
 
-<!-- What a person using the plugin, or working in this repository, gets once it is closed. -->
+<!-- Què obté, un cop tancada, qui fa servir el plugin o treballa en aquest repositori. -->
 
 ## Context
 
-<!-- Why now; constraints; decisions already made. -->
+<!-- Per què ara; restriccions; decisions ja preses. -->
 
-## Acceptance criteria
+## Criteris d'acceptació
 
-<!-- Observable results, not implementation steps. -->
+<!-- Resultats que es poden observar, no passos d'implementació. -->
 
 - [ ] …
 
-## Out of scope
+## Fora d'abast
 
 - …
 
 ## Notes
 
-<!-- Open questions, links. -->
+<!-- Preguntes obertes, enllaços. -->

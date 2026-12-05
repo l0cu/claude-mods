@@ -37,8 +37,8 @@ GitHub, nor in Claude Code's files.
 ## 2. The epic
 
 When the epic has no open sub-issues, read the unticked boxes the script printed against its
-acceptance criteria. If they all hold, tick them, close the epic with a comment that says why
-and set it to `Done`:
+acceptance criteria. If they all hold, tick them, close the epic with a comment, in Catalan,
+that says why, and set it to `Done`:
 
 ```sh
 gh issue view <epic> -R l0cu/claude-mods --json body --jq .body > epic.md   # tick the boxes in it
