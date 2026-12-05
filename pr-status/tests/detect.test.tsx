@@ -177,6 +177,23 @@ for (const ended of ['MERGED', 'CLOSED'] as const) {
   })
 }
 
+test('a gh pr command during the wait does not keep the merged pull request', async ($, on) => {
+  const clock = mock.clock(on)
+  const w = world(on, { forBranch: ghPr('MERGED'), forLink: ghPr('MERGED') })
+  shell(on, () => '')
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  await clock.settle()
+
+  w.branch = 'main'
+  w.forBranch = NO_PR
+  await $.tool.call({ tool: 'Bash', command: 'git switch main' })
+  await $.tool.call({ tool: 'Bash', command: 'gh pr list' })
+  expect((await badge($))?.label).toBe('#97')
+
+  await clock.advance(2_000)
+  expect(await badge($)).toBeNull()
+})
+
 test('an open pull request gives way at once to the next branch\'s', async ($, on) => {
   const clock = mock.clock(on)
   const w = world(on, { forBranch: ghPr('OPEN') })

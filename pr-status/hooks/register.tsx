@@ -170,11 +170,11 @@ async function lookUp($: EngineInterface) {
 }
 
 // The state and title of the pull request shown, asked again; GitLab's stay
-// as made.
+// as made, and so does a merged or closed one waiting to give way.
 async function refresh($: EngineInterface) {
   const shown = await read($, prAtom)
 
-  if (shown === null || shown.host !== 'github') {
+  if (shown === null || shown.host !== 'github' || lingering !== null) {
     return
   }
 
