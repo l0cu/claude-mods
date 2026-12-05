@@ -317,12 +317,13 @@ comprova que funciona en aquesta sessió. Fes servir només l'ordre
 anglès)
 
 El pull request (GitHub) o merge request (GitLab) de la branca de la sessió,
-amb la icona de GitHub del seu estat (obert, esborrany, fusionat, tancat) i el
-seu número (`#97`, `!12`), que hi enllaça.
+amb la icona de GitHub del seu estat (obert, esborrany, fusionat, tancat), el
+seu número (`#97`, `!12`) i el seu títol, que hi enllacen. Un merge request de
+GitLab mostra només el número.
 
 - **Terminal i Claude Code Desktop:** a la dreta del peu del quadre de text,
-  després dels modes de la sessió. El terminal no dibuixa la icona: el número
-  pren el color de l'estat.
+  després dels modes de la sessió, amb el títol tallat a 40 caràcters. El
+  terminal no dibuixa la icona: el número pren el color de l'estat.
 - **VS Code:** una fila de la banda a sobre del quadre de text, perquè VS Code
   no dona als plugins cap lloc al peu del quadre de text.
 
@@ -403,8 +404,8 @@ servir només l'ordre `claude plugin` des del shell; no editis a mà res de
     comprovi a `/plugin` que l'actualització automàtica de `claude-mods` està
     activada, i demana'm que escrigui `/reload-plugins` en aquesta sessió: tu
     no pots escriure aquesta ordre. Un cop fet, una branca amb un pull request
-    mostra la seva icona i el seu número a la dreta del peu del quadre de text
-    (a VS Code, a la banda a sobre del quadre de text).
+    mostra la seva icona, el seu número i el seu títol a la dreta del peu del
+    quadre de text (a VS Code, a la banda a sobre del quadre de text).
 ```
 
 </details>
