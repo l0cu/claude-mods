@@ -9,6 +9,9 @@ written in Catalan, like its issue; a plan made before #23 stays in English.
 
 **Branca** `<issue>-<type>-<slug>` · **Èpica** #<èpica>
 
+<Què canvia. Què es va decidir amb l'usuari. Les tasques afegides o canviades després de
+l'aprovació, i per què.>
+
 **Progrés** <fetes> / <total>
 
 | | Tasca | Fitxers | Commit |
@@ -20,6 +23,9 @@ written in Catalan, like its issue; a plan made before #23 stays in English.
 ✅ feta · 🔄 en curs · ⬜ per fer
 ```
 
+- **The paragraph** between **Branca** and **Progrés** says what changes, what was decided with
+  the user, and which tasks were added or changed after the approval and why. It is updated in
+  the same commit as such a task, so the plan alone explains the issue's outcome.
 - A table, not a `- [ ]` checklist: it reads well in the editor's preview and on GitHub alike.
 - **Files**: a Markdown document of the repository is a relative link, its name in backticks as
   the text; every other file stays a name in backticks. File names only (no paths) unless two
@@ -42,3 +48,4 @@ One line per plan, by issue number:
 - [#21](21-docs-install-prompts-from-github.md) · docs(docs): every plugin's install prompt reinstalls it from GitHub
 - [#23](23-chore-issues-in-catalan.md) · chore(harness): les issues, les èpiques i els plans, en català
 - [#25](25-feat-pr-status-title.md) · feat(pr-status): el badge mostra el títol de la pull request
+- [#27](27-chore-plan-decisions-and-escapes.md) · chore(harness): el paràgraf de decisions als plans i els escapaments `\u` al codi

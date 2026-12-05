@@ -49,6 +49,13 @@ translation of README.md and says the same.
 - An epic is closed when all its sub-issues are closed and its acceptance criteria hold
   ([`post-merge`](.claude/skills/post-merge/SKILL.md) checks it).
 
+## Code
+
+- **An invisible non-ASCII character in source code, tests and JSON is written as a `\u`
+  escape** (a zero-width character, a variation selector, a special space), never as the
+  character itself: it cannot be read or reviewed, and the Edit tool once turned such escapes
+  into raw characters. Prose Markdown is not covered.
+
 ## Pull requests
 
 - `main` is protected: every change reaches it through a pull request whose `check` job
