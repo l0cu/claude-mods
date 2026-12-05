@@ -14,7 +14,7 @@ badge vell a la branca nova; ara el refresc no toca un badge que espera, i una p
 
 | | Tasca | Fitxers | Commit |
 |:-:|---|---|---|
-| ✅ | **T1** · `lookUp` deixa el badge fusionat o tancat d'una altra branca 2 segons abans de mostrar el nou, amb un temporitzador que qualsevol altre canvi del badge cancel·la. Proves: el fusionat es queda 2 segons i després marxa; el tancat igual; l'obert marxa de seguida; una pull request feta durant l'espera es mostra de seguida i l'espera no la trepitja; una ordre `gh pr …` durant l'espera no la cancel·la | `register.tsx`, `detect.test.tsx` | `134f5e9`, aquest |
+| ✅ | **T1** · `lookUp` deixa el badge fusionat o tancat d'una altra branca 2 segons abans de mostrar el nou, amb un temporitzador que qualsevol altre canvi del badge cancel·la. Proves: el fusionat es queda 2 segons i després marxa; el tancat igual; l'obert marxa de seguida; una pull request feta durant l'espera es mostra de seguida i l'espera no la trepitja; una ordre `gh pr …` durant l'espera no la cancel·la | `register.tsx`, `detect.test.tsx` | `134f5e9`, `1bf36bb` |
 | ✅ | **T2** · La documentació ho diu, i la versió 0.2.1 amb la seva secció al CHANGELOG | [`pr-status/README.md`](../pr-status/README.md), [`README.md`](../README.md), [`README.ca.md`](../README.ca.md), `plugin.json`, [`CHANGELOG.md`](../CHANGELOG.md) | `8cca637` |
 
 ✅ feta · 🔄 en curs · ⬜ per fer
