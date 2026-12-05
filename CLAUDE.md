@@ -4,8 +4,9 @@ A Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) with three 
 its own folder: `usage/`, `e2e-progress/` and `pr-status/`. What they do, and how a version is
 released, is in [README.md](README.md).
 
-Talk to the user in Catalan. Code, commits, pull requests and the English docs stay in English;
-[README.ca.md](README.ca.md) is the Catalan translation of README.md and says the same.
+Talk to the user in Catalan, and write issues and epics in Catalan. Code, commits, pull requests
+and the English docs stay in English; [README.ca.md](README.ca.md) is the Catalan translation of
+README.md and says the same.
 
 ## Order of work
 
@@ -35,9 +36,10 @@ Talk to the user in Catalan. Code, commits, pull requests and the English docs s
   `<type>(<scope>): <description>` with one `type: …` label (`feat`, `fix`, `refactor`,
   `perf`, `docs`, `chore`, `ci`, `test`, `research`); the scope is a plugin's name, or
   `harness`, `ci` or `docs`. A `type: fix` may stand alone.
-- In English, from `.github/ISSUE_TEMPLATE/`; no milestones, no priorities. Assigned to `l0cu`
-  and on the **claude-mods** board (Status Todo / In Progress / Done). A dependency is written
-  `Blocked by #<n>` in the body.
+- In Catalan, from `.github/ISSUE_TEMPLATE/`: the title keeps its `<type>(<scope>)` prefix and
+  the labels stay as they are. No milestones, no priorities. Assigned to `l0cu` and on the
+  **claude-mods** board (Status Todo / In Progress / Done). A dependency is written
+  `Bloquejada per #<n>` in the body.
 - The [`new-issue`](.claude/skills/new-issue/SKILL.md) skill drafts it, waits for the user's
   approval, creates it, sets it In Progress and makes its branch.
 - An epic is closed when all its sub-issues are closed and its acceptance criteria hold
