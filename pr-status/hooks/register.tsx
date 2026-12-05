@@ -237,14 +237,39 @@ const iconSvg = (state: PullRequestState) =>
 // GitHub numbers a pull request #97, GitLab a merge request !12.
 const label = (pr: PullRequest) => `${pr.host === 'github' ? '#' : '!'}${pr.number}`
 
-// The title in the footer is cut to this many characters, an ellipsis last,
-// so the session's modes keep their place: Box takes no maximum width.
+// The title in the footer is cut to this many columns, an ellipsis last, so
+// the session's modes keep their place: Box takes no maximum width.
 const FOOTER_TITLE_MAX = 40
+
+// East Asian wide and fullwidth letters, and emoji, take two columns; a
+// combining mark or a joiner takes none.
+const WIDE =
+  /[ᄀ-ᅟ⺀-〾ぁ-㏿㐀-䶿一-鿿ꀀ-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦\u{20000}-\u{3fffd}]|\p{Extended_Pictographic}/u
+const ZERO = /[\p{Mn}\p{Me}​-‏︀-️]/u
+
+const columns = (char: string) => (ZERO.test(char) ? 0 : WIDE.test(char) ? 2 : 1)
 
 const cut = (text: string, max: number) => {
   const chars = Array.from(text)
 
-  return chars.length <= max ? text : `${chars.slice(0, max - 1).join('').trimEnd()}…`
+  if (chars.reduce((sum, char) => sum + columns(char), 0) <= max) {
+    return text
+  }
+
+  let kept = ''
+  let used = 0
+
+  for (const char of chars) {
+    used += columns(char)
+
+    if (used > max - 1) {
+      break
+    }
+
+    kept += char
+  }
+
+  return `${kept.trimEnd()}…`
 }
 
 // What the icon says, for a reader that cannot see it.

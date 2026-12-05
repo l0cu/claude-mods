@@ -165,3 +165,42 @@ test('with no title, the number alone', async ($, on) => {
     await ui.unmount()
   }
 })
+
+test('the footer counts columns: a wide letter or an emoji takes two, a combining mark none', async ($, on) => {
+  const titles = ['漢'.repeat(30), '🎉'.repeat(25), 'é'.normalize('NFD').repeat(39)]
+  let at = 0
+  on('process.run', (_, e) => ({
+    value: {
+      exitCode: 0,
+      stdout: e.argv[0] === 'git' ? 'feature\n' : JSON.stringify({ number: 97, url: PR, state: 'OPEN', isDraft: false, title: titles[at] }),
+      stderr: '',
+      isStdoutTruncated: false,
+      isStderrTruncated: false,
+    },
+  }))
+  on('tool.call', () => ({ result: {}, text: '' }))
+  const clock = mock.clock(on)
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await clock.settle()
+
+  const shown = async () => {
+    const ui = await $.ui.mount({ ...FOOTER([]), surface: 'terminal' })
+    const texts = await ui.findAll({ type: 'Text' })
+    await ui.unmount()
+
+    return texts[1]?.text
+  }
+
+  // Nineteen wide letters (38 columns) and the ellipsis.
+  expect(await shown()).toBe(` ${'漢'.repeat(19)}…`)
+
+  at = 1
+  await $.tool.call({ tool: 'Bash', command: 'gh pr view' })
+  expect(await shown()).toBe(` ${'🎉'.repeat(19)}…`)
+
+  // 39 letters, each with its accent as a mark of its own: 39 columns, not cut.
+  at = 2
+  await $.tool.call({ tool: 'Bash', command: 'gh pr view' })
+  expect(await shown()).toBe(` ${titles[2]}`)
+})

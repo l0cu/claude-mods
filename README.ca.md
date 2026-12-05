@@ -322,7 +322,7 @@ seu número (`#97`, `!12`) i el seu títol, que hi enllacen. Un merge request de
 GitLab mostra només el número.
 
 - **Terminal i Claude Code Desktop:** a la dreta del peu del quadre de text,
-  després dels modes de la sessió, amb el títol tallat a 40 caràcters. El
+  després dels modes de la sessió, amb el títol tallat a 40 columnes. El
   terminal no dibuixa la icona: el número pren el color de l'estat.
 - **VS Code:** una fila de la banda a sobre del quadre de text, perquè VS Code
   no dona als plugins cap lloc al peu del quadre de text.

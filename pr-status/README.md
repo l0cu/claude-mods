@@ -18,8 +18,8 @@ alone: its title is not read without `glab`.
 
 - **Terminal and Claude Code Desktop:** at the right of the prompt's footer,
   after the session's modes. The terminal draws no icon: there the number
-  takes the state's colour. The title is cut to 40 characters, an ellipsis
-  last, so the modes keep their place.
+  takes the state's colour. The title is cut to 40 columns (a wide letter or
+  an emoji takes two), an ellipsis last, so the modes keep their place.
 - **VS Code:** a row of the band above the prompt, the title cut at the
   row's end. VS Code gives plugins no place in the prompt's footer.
 

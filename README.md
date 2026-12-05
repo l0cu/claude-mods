@@ -306,7 +306,7 @@ as GitHub's icon for its state (open, draft, merged, closed), its number
 its number alone.
 
 - **Terminal and Claude Code Desktop:** at the right of the prompt's footer,
-  after the session's modes, the title cut to 40 characters. The terminal
+  after the session's modes, the title cut to 40 columns. The terminal
   draws no icon: the number takes the state's colour.
 - **VS Code:** a row of the band above the prompt, since VS Code gives plugins
   no place in the prompt's footer.
