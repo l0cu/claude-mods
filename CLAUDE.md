@@ -51,10 +51,10 @@ translation of README.md and says the same.
 
 ## Code
 
-- **An invisible non-ASCII character in code is written as a `\u` escape** (a zero-width
-  character, a variation selector, a special space), never as the character itself: it cannot
-  be read or reviewed, and the Edit tool once turned such escapes into raw characters. Check
-  with a grep for non-ASCII after such an edit.
+- **An invisible non-ASCII character in source code, tests and JSON is written as a `\u`
+  escape** (a zero-width character, a variation selector, a special space), never as the
+  character itself: it cannot be read or reviewed, and the Edit tool once turned such escapes
+  into raw characters. Prose Markdown is not covered.
 
 ## Pull requests
 
