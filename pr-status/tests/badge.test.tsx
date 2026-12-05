@@ -20,14 +20,17 @@ const BAND = {
 
 const FOOTER = (modes: string[]) => ({ plugin: 'pr-status', component: 'SessionMode', props: { modes } }) as const
 
-// A session on branch `feature`, whose pull request gh answers in `state`.
-async function start($: Engine, on: On, state: string, isDraft = false) {
+const TITLE = 'pr-status: the badge shows the title'
+
+// A session on branch `feature`, whose pull request gh answers in `state`,
+// with `title` (none when null).
+async function start($: Engine, on: On, state: string, isDraft = false, title: string | null = TITLE) {
   const clock = mock.clock(on)
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('process.run', (_, e) => ({
     value: {
       exitCode: 0,
-      stdout: e.argv[0] === 'git' ? 'feature\n' : JSON.stringify({ number: 97, url: PR, state, isDraft }),
+      stdout: e.argv[0] === 'git' ? 'feature\n' : JSON.stringify({ number: 97, url: PR, state, isDraft, title }),
       stderr: '',
       isStdoutTruncated: false,
       isStderrTruncated: false,
@@ -46,6 +49,9 @@ test('VS Code: a row of the band above the prompt, its icon beside the link', as
   expect(String(icon?.props.source)).toContain('fill="#1f883d"')
   expect((await ui.find({ type: 'Link' }))?.props.href).toBe(PR)
   expect((await ui.find({ type: 'Text', text: '#97' }))?.text).toBe('#97')
+  const title = await ui.find({ type: 'Text', text: TITLE })
+  expect(title?.text).toBe(` ${TITLE}`)
+  expect(title?.props.wrap).toBe('truncate-end')
   await ui.unmount()
 })
 
@@ -124,4 +130,38 @@ test('desktop and terminal: at the right of the footer, after the modes, which s
   expect(label?.props.color).toBe('#8250df')
   expect((await terminal.find({ type: 'Link' }))?.props.href).toBe(PR)
   await terminal.unmount()
+})
+
+test('the title follows the number, cut to 40 characters in the footer', async ($, on) => {
+  const long = 'pr-status: a title much longer than the footer can hold beside the modes'
+  await start($, on, 'OPEN', false, long)
+
+  for (const surface of ['desktop', 'terminal'] as const) {
+    const ui = await $.ui.mount({ ...FOOTER(['focus']), surface })
+    const title = await ui.find({ type: 'Text', text: 'pr-status: a title' })
+    expect(title?.text).toBe(' pr-status: a title much longer than the…')
+    expect(Array.from(title?.text.trim() ?? '').length).toBe(40)
+    expect((await ui.find({ type: 'Text', text: '·' }))?.text).toBe('·')
+    await ui.unmount()
+  }
+
+  // The band in VS Code takes the whole title, and cuts it at the row's end.
+  const band = await $.ui.mount({ ...BAND, surface: 'vscode' })
+  expect((await band.find({ type: 'Text', text: long }))?.props.wrap).toBe('truncate-end')
+  await band.unmount()
+})
+
+test('with no title, the number alone', async ($, on) => {
+  await start($, on, 'OPEN', false, null)
+
+  for (const [surface, site] of [
+    ['vscode', BAND],
+    ['desktop', FOOTER([])],
+    ['terminal', FOOTER([])],
+  ] as const) {
+    const ui = await $.ui.mount({ ...site, surface })
+    const texts = await ui.findAll({ type: 'Text' })
+    expect(texts.map(t => t.text)).toEqual(['#97'])
+    await ui.unmount()
+  }
 })

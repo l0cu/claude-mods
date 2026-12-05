@@ -237,6 +237,16 @@ const iconSvg = (state: PullRequestState) =>
 // GitHub numbers a pull request #97, GitLab a merge request !12.
 const label = (pr: PullRequest) => `${pr.host === 'github' ? '#' : '!'}${pr.number}`
 
+// The title in the footer is cut to this many characters, an ellipsis last,
+// so the session's modes keep their place: Box takes no maximum width.
+const FOOTER_TITLE_MAX = 40
+
+const cut = (text: string, max: number) => {
+  const chars = Array.from(text)
+
+  return chars.length <= max ? text : `${chars.slice(0, max - 1).join('').trimEnd()}…`
+}
+
 // What the icon says, for a reader that cannot see it.
 const iconAlt = (pr: PullRequest) => `${pr.host === 'github' ? 'Pull request' : 'Merge request'}, ${pr.state}`
 
@@ -257,6 +267,7 @@ export const register: Register = on => {
         <Svg source={iconSvg(pr.state)} width={ICON_SIZE} height={ICON_SIZE} alt={iconAlt(pr)} />
         <Link href={pr.url}>
           <Text>{label(pr)}</Text>
+          {pr.title === null ? null : <Text wrap="truncate-end"> {pr.title}</Text>}
         </Link>
       </Box>
     )
@@ -286,6 +297,7 @@ export const register: Register = on => {
         {icon}
         <Link href={pr.url}>
           <Text color={e.surface === 'desktop' ? undefined : ICONS[pr.state].color}>{label(pr)}</Text>
+          {pr.title === null ? null : <Text wrap="truncate-end"> {cut(pr.title, FOOTER_TITLE_MAX)}</Text>}
         </Link>
       </Box>
     )
