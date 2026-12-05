@@ -4,6 +4,18 @@ import type { On, ProcessRunResult } from 'claude-code'
 
 // The badge as the desktop draws it at the right of the prompt's footer: what
 // its icon says, its number and where it links; null when it draws none.
+// The title of the last pull or merge request the plugin stored, as the
+// engine hears it written.
+function stored(on: On) {
+  let title: string | null | undefined
+  on('state.set', { plugin: 'pr-status', key: 'pr' }, (_, e, next) => {
+    title = e.value?.value?.title
+    return next(e)
+  })
+
+  return () => title
+}
+
 async function badge($: Engine) {
   const ui = await $.ui.mount({ plugin: 'pr-status', surface: 'desktop', component: 'SessionMode', props: { modes: [] } })
   const link = await ui.find({ type: 'Link' })
@@ -26,8 +38,9 @@ const ok = (stdout: string): ProcessRunResult => ({
 })
 const failed = (stderr: string): ProcessRunResult => ({ ...ok(''), exitCode: 1, stderr })
 
-const ghPr = (state: string, isDraft = false, number = 97) =>
-  ok(JSON.stringify({ number, url: `https://github.com/l0cu/claude-mods/pull/${number}`, state, isDraft }))
+const TITLE = 'pr-status: the badge shows the title'
+const ghPr = (state: string, isDraft = false, number = 97, title = TITLE) =>
+  ok(JSON.stringify({ number, url: `https://github.com/l0cu/claude-mods/pull/${number}`, state, isDraft, title }))
 const NO_PR = failed('no pull requests found for branch "main"')
 const NOT_GITHUB = failed('none of the git remotes configured for this repository point to a known GitHub host')
 
@@ -77,7 +90,7 @@ test('a branch with no pull request, or a folder outside git, shows none', async
   await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
   await clock.settle()
   expect(await badge($)).toBeNull()
-  expect(w.ran).toContainEqual(['gh', 'pr', 'view', '--json', 'number,url,state,isDraft'])
+  expect(w.ran).toContainEqual(['gh', 'pr', 'view', '--json', 'number,url,state,isDraft,title'])
 })
 
 test('gh pr create shows the pull request it made, asked for its state', async ($, on) => {
@@ -89,7 +102,7 @@ test('gh pr create shows the pull request it made, asked for its state', async (
 
   await $.tool.call({ tool: 'Bash', command: 'gh pr create --fill' })
   expect(await badge($)).toEqual({ alt: 'Pull request, open', label: '#97', href: PR })
-  expect(w.ran).toContainEqual(['gh', 'pr', 'view', PR, '--json', 'number,url,state,isDraft'])
+  expect(w.ran).toContainEqual(['gh', 'pr', 'view', PR, '--json', 'number,url,state,isDraft,title'])
 })
 
 test('a merge request made by git push on GitLab is shown as open', async ($, on) => {
@@ -173,4 +186,34 @@ test('gh pr merge on the same branch asks the state again at once', async ($, on
   w.forLink = ghPr('MERGED')
   await $.tool.call({ tool: 'Bash', command: 'gh pr merge 97 --squash' })
   expect((await badge($))?.alt).toBe('Pull request, merged')
+})
+
+test('the title comes with the state, and follows it when it changes', async ($, on) => {
+  const clock = mock.clock(on)
+  const title = stored(on)
+  const w = world(on, { forBranch: ghPr('OPEN'), forLink: ghPr('OPEN') })
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  await clock.settle()
+  expect(title()).toBe(TITLE)
+
+  w.forLink = ghPr('OPEN', false, 97, 'pr-status: a new title')
+  await clock.advance(2 * 60_000)
+  expect(title()).toBe('pr-status: a new title')
+})
+
+test('a pull request gh answers with no title, and a merge request, have none', async ($, on) => {
+  const clock = mock.clock(on)
+  const title = stored(on)
+  const w = world(on, { forBranch: ghPr('OPEN', false, 97, '  ') })
+  shell(on, () => `remote:   ${MR}
+`)
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  await clock.settle()
+  expect(title()).toBeNull()
+
+  w.forBranch = NOT_GITHUB
+  w.forLink = NOT_GITHUB
+  await $.tool.call({ tool: 'Bash', command: 'git push -u origin feature' })
+  expect((await badge($))?.label).toBe('!12')
+  expect(title()).toBeNull()
 })

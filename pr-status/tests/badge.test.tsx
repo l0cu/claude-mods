@@ -20,14 +20,17 @@ const BAND = {
 
 const FOOTER = (modes: string[]) => ({ plugin: 'pr-status', component: 'SessionMode', props: { modes } }) as const
 
-// A session on branch `feature`, whose pull request gh answers in `state`.
-async function start($: Engine, on: On, state: string, isDraft = false) {
+const TITLE = 'pr-status: the badge shows the title'
+
+// A session on branch `feature`, whose pull request gh answers in `state`,
+// with `title` (none when null).
+async function start($: Engine, on: On, state: string, isDraft = false, title: string | null = TITLE) {
   const clock = mock.clock(on)
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('process.run', (_, e) => ({
     value: {
       exitCode: 0,
-      stdout: e.argv[0] === 'git' ? 'feature\n' : JSON.stringify({ number: 97, url: PR, state, isDraft }),
+      stdout: e.argv[0] === 'git' ? 'feature\n' : JSON.stringify({ number: 97, url: PR, state, isDraft, title }),
       stderr: '',
       isStdoutTruncated: false,
       isStderrTruncated: false,
@@ -46,6 +49,9 @@ test('VS Code: a row of the band above the prompt, its icon beside the link', as
   expect(String(icon?.props.source)).toContain('fill="#1f883d"')
   expect((await ui.find({ type: 'Link' }))?.props.href).toBe(PR)
   expect((await ui.find({ type: 'Text', text: '#97' }))?.text).toBe('#97')
+  const title = await ui.find({ type: 'Text', text: TITLE })
+  expect(title?.text).toBe(` ${TITLE}`)
+  expect(title?.props.wrap).toBe('truncate-end')
   await ui.unmount()
 })
 
@@ -124,4 +130,77 @@ test('desktop and terminal: at the right of the footer, after the modes, which s
   expect(label?.props.color).toBe('#8250df')
   expect((await terminal.find({ type: 'Link' }))?.props.href).toBe(PR)
   await terminal.unmount()
+})
+
+test('the title follows the number, cut to 40 columns in the footer', async ($, on) => {
+  const long = 'pr-status: a title much longer than the footer can hold beside the modes'
+  await start($, on, 'OPEN', false, long)
+
+  for (const surface of ['desktop', 'terminal'] as const) {
+    const ui = await $.ui.mount({ ...FOOTER(['focus']), surface })
+    const title = await ui.find({ type: 'Text', text: 'pr-status: a title' })
+    expect(title?.text).toBe(' pr-status: a title much longer than the…')
+    expect(Array.from(title?.text.trim() ?? '').length).toBe(40)
+    expect((await ui.find({ type: 'Text', text: '·' }))?.text).toBe('·')
+    await ui.unmount()
+  }
+
+  // The band in VS Code takes the whole title, and cuts it at the row's end.
+  const band = await $.ui.mount({ ...BAND, surface: 'vscode' })
+  expect((await band.find({ type: 'Text', text: long }))?.props.wrap).toBe('truncate-end')
+  await band.unmount()
+})
+
+test('with no title, the number alone', async ($, on) => {
+  await start($, on, 'OPEN', false, null)
+
+  for (const [surface, site] of [
+    ['vscode', BAND],
+    ['desktop', FOOTER([])],
+    ['terminal', FOOTER([])],
+  ] as const) {
+    const ui = await $.ui.mount({ ...site, surface })
+    const texts = await ui.findAll({ type: 'Text' })
+    expect(texts.map(t => t.text)).toEqual(['#97'])
+    await ui.unmount()
+  }
+})
+
+test('the footer counts columns: a wide letter or an emoji takes two, a combining mark none', async ($, on) => {
+  const titles = ['漢'.repeat(30), '🎉'.repeat(25), 'é'.normalize('NFD').repeat(39)]
+  let at = 0
+  on('process.run', (_, e) => ({
+    value: {
+      exitCode: 0,
+      stdout: e.argv[0] === 'git' ? 'feature\n' : JSON.stringify({ number: 97, url: PR, state: 'OPEN', isDraft: false, title: titles[at] }),
+      stderr: '',
+      isStdoutTruncated: false,
+      isStderrTruncated: false,
+    },
+  }))
+  on('tool.call', () => ({ result: {}, text: '' }))
+  const clock = mock.clock(on)
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await clock.settle()
+
+  const shown = async () => {
+    const ui = await $.ui.mount({ ...FOOTER([]), surface: 'terminal' })
+    const texts = await ui.findAll({ type: 'Text' })
+    await ui.unmount()
+
+    return texts[1]?.text
+  }
+
+  // Nineteen wide letters (38 columns) and the ellipsis.
+  expect(await shown()).toBe(` ${'漢'.repeat(19)}…`)
+
+  at = 1
+  await $.tool.call({ tool: 'Bash', command: 'gh pr view' })
+  expect(await shown()).toBe(` ${'🎉'.repeat(19)}…`)
+
+  // 39 letters, each with its accent as a mark of its own: 39 columns, not cut.
+  at = 2
+  await $.tool.call({ tool: 'Bash', command: 'gh pr view' })
+  expect(await shown()).toBe(` ${titles[2]}`)
 })

@@ -301,12 +301,13 @@ the shell; do not edit anything under `~/.claude` by hand.
 [CHANGELOG](CHANGELOG.md) · [full README](pr-status/README.md)
 
 The pull request (GitHub) or merge request (GitLab) of the session's branch,
-as GitHub's icon for its state (open, draft, merged, closed) and its number
-(`#97`, `!12`), which links to it.
+as GitHub's icon for its state (open, draft, merged, closed), its number
+(`#97`, `!12`) and its title, which link to it. A GitLab merge request shows
+its number alone.
 
 - **Terminal and Claude Code Desktop:** at the right of the prompt's footer,
-  after the session's modes. The terminal draws no icon: the number takes the
-  state's colour.
+  after the session's modes, the title cut to 40 columns. The terminal
+  draws no icon: the number takes the state's colour.
 - **VS Code:** a row of the band above the prompt, since VS Code gives plugins
   no place in the prompt's footer.
 
@@ -383,8 +384,9 @@ only the `claude plugin` command from the shell; do not edit anything under
     plugins, tell me to install them again from GitHub. Remind me to check in
     `/plugin` that auto-update is on for `claude-mods`, and ask me to type
     `/reload-plugins` in this session: you cannot type that command yourself.
-    Once I have, a branch with a pull request shows its icon and number at the
-    right of the prompt's footer (in VS Code, in the band above the prompt).
+    Once I have, a branch with a pull request shows its icon, number and title
+    at the right of the prompt's footer (in VS Code, in the band above the
+    prompt).
 ```
 
 </details>
