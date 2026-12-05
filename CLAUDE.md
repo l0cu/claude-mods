@@ -22,7 +22,8 @@ translation of README.md and says the same.
    (`pr-status: …`, `Harness: …`), and its last lines are `Refs #<issue>` and then the
    `Co-Authored-By` trailer.
    - **Stop and say so** when something found on the way would change the approach or a task.
-     Never adjust a task quietly.
+     Never adjust a task quietly. A task the user adds or changes goes into the plan, and into
+     the issue's body (what changes and its acceptance criteria), before it is done.
    - **Stop and ask** at any doubt the plan does not settle. Never guess what the user wants.
 5. **A summary, then the pull request**, which says `Closes #<issue>`. Show the commits, what
    changed, what was found and what was not verified, and ask for an explicit ok. Only then push
@@ -36,12 +37,12 @@ translation of README.md and says the same.
   `<type>(<scope>): <description>` with one `type: …` label (`feat`, `fix`, `refactor`,
   `perf`, `docs`, `chore`, `ci`, `test`, `research`); the scope is a plugin's name, or
   `harness`, `ci` or `docs`. A `type: fix` may stand alone.
-- In Catalan, from `.github/ISSUE_TEMPLATE/`, and so are the comments on them. An issue's title
-  keeps its `<type>(<scope>)` prefix, an epic's its `<plugin or area>:` as in a commit's subject
-  (`pr-status:`, `Harness:`); the labels and the branch's `<slug>` stay in English. An issue
-  made before #23 stays in English. No milestones, no priorities. Assigned to `l0cu` and on the
-  **claude-mods** board (Status Todo / In Progress / Done). A dependency is written
-  `Bloquejada per #<n>` in the body.
+- In Catalan, from `.github/ISSUE_TEMPLATE/`, and so is every new comment on one, an older
+  issue's too. An issue's title keeps its `<type>(<scope>)` prefix, an epic's its
+  `<plugin or area>:` as in a commit's subject (`pr-status:`, `Harness:`); the labels and the
+  branch's `<slug>` stay in English. An issue made before #23 keeps its English title and body.
+  No milestones, no priorities. Assigned to `l0cu` and on the **claude-mods** board (Status
+  Todo / In Progress / Done). A dependency is written `Bloquejada per #<n>` in the body.
 - The [`new-issue`](.claude/skills/new-issue/SKILL.md) skill drafts it, waits for the user's
   approval, creates it, sets it In Progress and makes its branch.
 - An epic is closed when all its sub-issues are closed and its acceptance criteria hold
