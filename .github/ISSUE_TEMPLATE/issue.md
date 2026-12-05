@@ -1,19 +1,19 @@
 ---
 name: Issue
-about: One pull request's worth of work, a sub-issue of an epic
-title: '<type>(<scope>): <description>'
+about: La feina d'una pull request, sub-issue d'una èpica
+title: '<type>(<scope>): <descripció>'
 labels: ''
 ---
 
-<!-- Exactly one "type: …" label (the title's prefix), and linked as a sub-issue of its epic.
-     The scope is a plugin's name, or harness, ci or docs. -->
+<!-- En català. Exactament una etiqueta "type: …" (el prefix del títol), i enllaçada com a
+     sub-issue de la seva èpica. L'scope és el nom d'un plugin, o harness, ci o docs. -->
 
-## What and why
+## Què i per què
 
-## Acceptance criteria
+## Criteris d'acceptació
 
 - [ ] …
 
-## Dependencies
+## Dependències
 
-<!-- Blocked by #n, or "None." -->
+<!-- Bloquejada per #n, o "Cap." -->

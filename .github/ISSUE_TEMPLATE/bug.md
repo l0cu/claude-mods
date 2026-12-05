@@ -1,22 +1,24 @@
 ---
-name: Bug
-about: A plugin does something wrong, or does not show what it should
-title: 'fix(<plugin>): <what goes wrong>'
+name: Error
+about: Un plugin fa una cosa malament, o no mostra el que hauria de mostrar
+title: 'fix(<plugin>): <què falla>'
 labels: 'type: fix'
 ---
 
-## What happens
+<!-- En català. -->
 
-## What was expected
+## Què passa
 
-## How to reproduce
+## Què s'esperava
+
+## Com reproduir-ho
 
 1. …
 
-## Environment
+## Entorn
 
-- Plugin and version (`claude plugin list`):
-- Claude Code version (`claude --version`):
-- Surface: terminal / VS Code / Claude Code Desktop
-- System: Windows / macOS / Linux
-- Screenshot:
+- Plugin i versió (`claude plugin list`):
+- Versió de Claude Code (`claude --version`):
+- Superfície: terminal / VS Code / Claude Code Desktop
+- Sistema: Windows / macOS / Linux
+- Captura:
