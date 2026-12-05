@@ -51,7 +51,7 @@ Read the whole section a rule is in, not only the line that matches.
   - an action in a workflow not pinned to a full commit SHA with its version in a comment;
   - a commit without the attribution trailer, or made on `main`;
   - a branch not named `<issue>-<type>-<slug>` after an open issue, or an issue that is not a
-    sub-issue of an epic (`gh issue view <n> --json title,labels,state` and
+    sub-issue of an epic (`gh issue view <n> --json title,labels,state,body` and
     `gh api repos/l0cu/claude-mods/issues/<n>/parent`; a `type: fix` may stand alone);
   - no task list `plans/<issue>-<type>-<slug>.md` with its line in the index of
     `plans/README.md`, or one whose rows do not match the branch's commits (a task done with no

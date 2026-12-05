@@ -36,8 +36,10 @@ README.md and says the same.
   `<type>(<scope>): <description>` with one `type: …` label (`feat`, `fix`, `refactor`,
   `perf`, `docs`, `chore`, `ci`, `test`, `research`); the scope is a plugin's name, or
   `harness`, `ci` or `docs`. A `type: fix` may stand alone.
-- In Catalan, from `.github/ISSUE_TEMPLATE/`: the title keeps its `<type>(<scope>)` prefix and
-  the labels stay as they are. No milestones, no priorities. Assigned to `l0cu` and on the
+- In Catalan, from `.github/ISSUE_TEMPLATE/`, and so are the comments on them. An issue's title
+  keeps its `<type>(<scope>)` prefix, an epic's its `<plugin or area>:` as in a commit's subject
+  (`pr-status:`, `Harness:`); the labels and the branch's `<slug>` stay in English. An issue
+  made before #23 stays in English. No milestones, no priorities. Assigned to `l0cu` and on the
   **claude-mods** board (Status Todo / In Progress / Done). A dependency is written
   `Bloquejada per #<n>` in the body.
 - The [`new-issue`](.claude/skills/new-issue/SKILL.md) skill drafts it, waits for the user's
