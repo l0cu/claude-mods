@@ -22,11 +22,11 @@ const root = projectRoot(await readInput());
 const lines = (text) => text.split('\n').filter(Boolean);
 const indent = (list) => list.map((l) => `  ${l}`).join('\n') || '  (none)';
 
-/** The branch's task list and its **Progress** line, as a note after the branch's name. */
+/** The branch's task list and its **Progrés** line (**Progress** in a plan before #23), as a note after the branch's name. */
 function progressOf(branch) {
   const plan = planFile(root, branch);
   if (!plan) return '';
-  const line = fs.readFileSync(path.join(root, plan), 'utf8').match(/\*\*Progress\*\*\s*([^\n]+)/)?.[1];
+  const line = fs.readFileSync(path.join(root, plan), 'utf8').match(/\*\*(?:Progrés|Progress)\*\*\s*([^\n]+)/)?.[1];
   return line ? ` (task list ${plan}: ${line.trim()})` : ` (task list ${plan})`;
 }
 
