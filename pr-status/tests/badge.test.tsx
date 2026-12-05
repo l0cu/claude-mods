@@ -132,7 +132,7 @@ test('desktop and terminal: at the right of the footer, after the modes, which s
   await terminal.unmount()
 })
 
-test('the title follows the number, cut to 40 characters in the footer', async ($, on) => {
+test('the title follows the number, cut to 40 columns in the footer', async ($, on) => {
   const long = 'pr-status: a title much longer than the footer can hold beside the modes'
   await start($, on, 'OPEN', false, long)
 

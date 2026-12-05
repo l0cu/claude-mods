@@ -10,8 +10,9 @@ up to usage 0.6.4).
   state from `gh pr view` and asked again with it. In the terminal's and the
   desktop's footer it is cut to 40 columns (a wide letter or an emoji takes
   two), an ellipsis last, so the session's modes keep their place; in VS
-  Code's band it takes the row and is cut at its end. A GitLab merge request shows its number alone. The value
-  stored by 0.1.0 is dropped on reload, and the badge is worked out again.
+  Code's band it takes the row and is cut at its end. A GitLab merge request
+  shows its number alone. The value stored by 0.1.0 is dropped on reload, and
+  the badge is worked out again.
 
 ## pr-status 0.1.0
 

@@ -244,8 +244,8 @@ const FOOTER_TITLE_MAX = 40
 // East Asian wide and fullwidth letters, and emoji, take two columns; a
 // combining mark or a joiner takes none.
 const WIDE =
-  /[ᄀ-ᅟ⺀-〾ぁ-㏿㐀-䶿一-鿿ꀀ-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦\u{20000}-\u{3fffd}]|\p{Extended_Pictographic}/u
-const ZERO = /[\p{Mn}\p{Me}​-‏︀-️]/u
+  /[\u1100-\u115f\u2e80-\u303e\u3041-\u33ff\u3400-\u4dbf\u4e00-\u9fff\ua000-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6\u{20000}-\u{3fffd}]|\p{Extended_Pictographic}/u
+const ZERO = /[\p{Mn}\p{Me}\u200b-\u200f\ufe00-\ufe0f]/u
 
 const columns = (char: string) => (ZERO.test(char) ? 0 : WIDE.test(char) ? 2 : 1)
 
