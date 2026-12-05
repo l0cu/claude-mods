@@ -5,8 +5,8 @@ its own folder: `usage/`, `e2e-progress/` and `pr-status/`. What they do, and ho
 released, is in [README.md](README.md).
 
 Talk to the user in Catalan, and write issues, epics and their plans in Catalan. Code, commits,
-pull requests and the English docs stay in English; [README.ca.md](README.ca.md) is the Catalan translation of
-README.md and says the same.
+pull requests and the English docs stay in English; [README.ca.md](README.ca.md) is the Catalan
+translation of README.md and says the same.
 
 ## Order of work
 

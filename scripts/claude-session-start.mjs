@@ -3,9 +3,9 @@
 // Progress), the open pull requests and their checks, the repository's unread notifications, the
 // issues ready to start (blocked by no open issue its body names as `Bloquejada per #<n>`, or the
 // older `Blocked by #<n>`), and each plugin's version on main against what this machine's Claude
-// Code has installed. Stdout becomes the agent's context; its first reply turns it into a short summary
-// for the user (CLAUDE.md, "Harness"). Reads GitHub through the user's own `gh`; without it, or
-// offline, it says so. Always exits 0.
+// Code has installed. Stdout becomes the agent's context; its first reply turns it into a short
+// summary for the user (CLAUDE.md, "Harness"). Reads GitHub through the user's own `gh`;
+// without it, or offline, it says so. Always exits 0.
 // Ported from Batusaki/batusaki-website's scripts/claude-session-start.mjs, without its
 // milestones, priorities and team content.
 
@@ -22,7 +22,10 @@ const root = projectRoot(await readInput());
 const lines = (text) => text.split('\n').filter(Boolean);
 const indent = (list) => list.map((l) => `  ${l}`).join('\n') || '  (none)';
 
-/** The branch's task list and its **Progrés** line (**Progress** in a plan before #23), as a note after the branch's name. */
+/**
+ * The branch's task list and its **Progrés** line (**Progress** in a plan before #23), as a note
+ * after the branch's name.
+ */
 function progressOf(branch) {
   const plan = planFile(root, branch);
   if (!plan) return '';
