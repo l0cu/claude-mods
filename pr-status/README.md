@@ -35,6 +35,10 @@ alone: its title is not read without `glab`.
 - **Its state and title:** an open or draft pull request on GitHub is asked
   again every two minutes, and at once after a `gh pr` command
   (`gh pr ready`, `gh pr merge`), until it is merged or closed.
+- **Leaving its branch:** a merged or closed pull request stays two seconds
+  after the branch changes, so the state it ended in is seen; then the new
+  branch's badge, or none, takes its place. A badge made in those two seconds
+  shows at once.
 
 GitLab's merge requests are found only in a command's output, and keep the
 state they were made in: the plugin does not use `glab` to ask again. Another

@@ -332,7 +332,8 @@ GitLab mostra només el número.
 Agafa l'enllaç que `gh pr create`, `glab mr create` o `git push` escriuen a la
 sessió, i demana a `gh pr view` el pull request de la branca en començar la
 sessió i cada cop que la branca canvia. Un pull request obert o en esborrany a
-GitHub es torna a consultar cada dos minuts fins que es fusiona o es tanca. Els
+GitHub es torna a consultar cada dos minuts fins que es fusiona o es tanca, i un
+cop fusionat o tancat es queda dos segons després de deixar la seva branca. Els
 merge requests de GitLab es queden amb l'estat amb què es van crear: el plugin
 no fa servir `glab` per tornar-los a consultar.
 

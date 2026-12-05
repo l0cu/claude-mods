@@ -1,7 +1,7 @@
 {
   "name": "pr-status",
   "displayName": "PR Status",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "The pull request (GitHub) or merge request (GitLab) of the session's branch, as its state's icon (open, draft, merged, closed), its number and title, and a link to it: at the right of the prompt's footer in the terminal and Claude Code Desktop, in the band above the prompt in VS Code",
   "author": {
     "name": "l0cu"
