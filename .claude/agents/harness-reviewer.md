@@ -46,7 +46,8 @@ Read the whole section a rule is in, not only the line that matches.
     `README.ca.md`, still says the old thing;
   - `README.md` and `README.ca.md` that no longer say the same thing (`check-docs.mjs` only
     compares their headings and code blocks, not their words);
-  - code, commits, comments or English docs not in English, or `README.ca.md` not in Catalan;
+  - code, commits, comments or English docs not in English, or `README.ca.md`, the branch's
+    issue or its epic not in Catalan (one created before #23 may be in English);
   - an action in a workflow not pinned to a full commit SHA with its version in a comment;
   - a commit without the attribution trailer, or made on `main`;
   - a branch not named `<issue>-<type>-<slug>` after an open issue, or an issue that is not a
