@@ -13,13 +13,14 @@ branch of *Order of work*). This is the order.
 - Find the epic: `gh issue list -R l0cu/claude-mods --label epic --state open`. Every
   development has one; if none fits, draft a new epic too (`.github/ISSUE_TEMPLATE/epic.md`,
   title `<plugin or area>: <concrete result>`). A closed epic can be reopened instead: ask.
-- Draft the issue from `.github/ISSUE_TEMPLATE/issue.md` (or `bug.md`), in English: title
+- Draft the issue from `.github/ISSUE_TEMPLATE/issue.md` (or `bug.md`): title
   `<type>(<scope>): <description>`, one `type: …` label, the scope a plugin's name, or
   `harness`, `ci` or `docs`.
+- Every draft, an epic's too, is in Catalan, like the lines around it; only the title's
+  `<type>(<scope>)` prefix and the labels stay as they are.
 - Show each draft rendered as Markdown in the message (the title as a heading, then a line with
   its labels, epic and assignee, then the body), never inside a code block, and **wait for the
-  user's approval**. Nothing is created before it. Only the drafts are in English: the lines
-  around them (questions, decisions, the line that proposes the branch) are in Catalan.
+  user's approval**. Nothing is created before it.
 
 ## 2. Create
 
