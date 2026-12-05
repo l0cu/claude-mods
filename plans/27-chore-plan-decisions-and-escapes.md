@@ -17,6 +17,6 @@ grep; la issue es va actualitzar.
 | | Tasca | Fitxers | Commit |
 |:-:|---|---|---|
 | ✅ | **T1** · La plantilla té, entre **Branca** i **Progrés**, un paràgraf de mostra (`<què canvia; què es va decidir amb l'usuari; les tasques afegides després i per què>`), i una línia de la llista diu què hi va i que s'actualitza quan una tasca s'afegeix o canvia. El pla, a l'índex | [`README.md`](README.md) | `e657d58` |
-| ✅ | **T2** · Una secció `## Code` després de *Issues and epics*: un caràcter no ASCII invisible al codi font, a les proves i al JSON (amplada zero, selectors de variació, espais especials) s'escriu com a escapament `\u`, perquè es pugui llegir i perquè l'eina Edit l'ha convertit en caràcter cru alguna vegada; el Markdown de prosa no hi entra | [`CLAUDE.md`](../CLAUDE.md) | `10f14ac`, aquest |
+| ✅ | **T2** · Una secció `## Code` després de *Issues and epics*: un caràcter no ASCII invisible al codi font, a les proves i al JSON (amplada zero, selectors de variació, espais especials) s'escriu com a escapament `\u`, perquè es pugui llegir i perquè l'eina Edit l'ha convertit en caràcter cru alguna vegada; el Markdown de prosa no hi entra | [`CLAUDE.md`](../CLAUDE.md) | `10f14ac`, `75ab275` |
 
 ✅ feta · 🔄 en curs · ⬜ per fer
