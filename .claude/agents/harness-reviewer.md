@@ -56,6 +56,8 @@ Read the whole section a rule is in, not only the line that matches.
   - no task list `plans/<issue>-<type>-<slug>.md` with its line in the index of
     `plans/README.md`, or one whose rows do not match the branch's commits (a task done with no
     hash, a hash that is not on the branch);
+  - a task in the plan that the issue's body (what changes and its acceptance criteria) does
+    not cover: a task the user adds or changes goes into both;
   - a commit that does not end with `Refs #<issue>` (before its trailer), or a `Closes` in a
     commit: closing is the pull request's job.
 - **An old pattern copied.** For each added line, look for the same pattern in the code around

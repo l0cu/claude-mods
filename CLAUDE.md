@@ -40,7 +40,8 @@ translation of README.md and says the same.
 - In Catalan, from `.github/ISSUE_TEMPLATE/`, and so is every new comment on one, an older
   issue's too. An issue's title keeps its `<type>(<scope>)` prefix, an epic's its
   `<plugin or area>:` as in a commit's subject (`pr-status:`, `Harness:`); the labels and the
-  branch's `<slug>` stay in English. An issue made before #23 keeps its English title and body.
+  branch's `<slug>` stay in English. An issue made before #23 keeps its English title and body,
+  and what is added to its body is in English too.
   No milestones, no priorities. Assigned to `l0cu` and on the **claude-mods** board (Status
   Todo / In Progress / Done). A dependency is written `Bloquejada per #<n>` in the body.
 - The [`new-issue`](.claude/skills/new-issue/SKILL.md) skill drafts it, waits for the user's
