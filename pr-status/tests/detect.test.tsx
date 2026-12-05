@@ -156,6 +156,61 @@ test('another branch shows its own pull request, or none', async ($, on) => {
   expect(w.ran.length).toBe(asked)
 })
 
+for (const ended of ['MERGED', 'CLOSED'] as const) {
+  test(`a ${ended.toLowerCase()} pull request stays two seconds once its branch is left`, async ($, on) => {
+    const clock = mock.clock(on)
+    const w = world(on, { forBranch: ghPr(ended) })
+    shell(on, () => '')
+    await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+    await clock.settle()
+
+    w.branch = 'main'
+    w.forBranch = NO_PR
+    await $.tool.call({ tool: 'Bash', command: 'git switch main' })
+    expect((await badge($))?.alt).toBe(`Pull request, ${ended.toLowerCase()}`)
+
+    await clock.advance(1_999)
+    expect((await badge($))?.label).toBe('#97')
+
+    await clock.advance(1)
+    expect(await badge($)).toBeNull()
+  })
+}
+
+test('an open pull request gives way at once to the next branch\'s', async ($, on) => {
+  const clock = mock.clock(on)
+  const w = world(on, { forBranch: ghPr('OPEN') })
+  shell(on, () => '')
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  await clock.settle()
+
+  w.branch = 'other'
+  w.forBranch = ghPr('OPEN', false, 90)
+  await $.tool.call({ tool: 'Bash', command: 'git checkout other' })
+  expect((await badge($))?.label).toBe('#90')
+})
+
+test('a pull request made while a merged one stays is shown at once, and stays', async ($, on) => {
+  const clock = mock.clock(on)
+  let output = ''
+  const w = world(on, { forBranch: ghPr('MERGED'), forLink: ghPr('OPEN', false, 98) })
+  shell(on, () => output)
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  await clock.settle()
+
+  w.branch = 'next'
+  w.forBranch = NO_PR
+  await $.tool.call({ tool: 'Bash', command: 'git switch -c next' })
+  expect((await badge($))?.label).toBe('#97')
+
+  output = 'https://github.com/l0cu/claude-mods/pull/98\n'
+  await $.tool.call({ tool: 'Bash', command: 'gh pr create --fill' })
+  expect(await badge($)).toMatchObject({ alt: 'Pull request, open', label: '#98' })
+
+  await clock.advance(2_000)
+  expect((await badge($))?.label).toBe('#98')
+})
+
 test('an open pull request is asked again every two minutes, until it is merged', async ($, on) => {
   const clock = mock.clock(on)
   const w = world(on, { forBranch: ghPr('OPEN'), forLink: ghPr('OPEN') })

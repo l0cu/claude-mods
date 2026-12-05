@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register } from 'claude-code'
+import type { EngineInterface, Register, Timer } from 'claude-code'
 
 import type { PullRequest, PullRequestState } from '../types'
 
@@ -14,6 +14,9 @@ const prAtom = atom({ plugin: 'pr-status', key: 'pr' } as const, null, {
 const REFRESH_MS = 2 * 60_000
 const GH_TIMEOUT_MS = 10_000
 const GIT_TIMEOUT_MS = 5_000
+// A merged or closed pull request stays this long once its branch is left, so
+// the state it ended in is seen before the new branch's badge takes its place.
+const LINGER_MS = 2_000
 
 const GITHUB_URL = /https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/(\d+)/g
 const GITLAB_URL = /https:\/\/[\w.-]+(?:\/[\w.-]+)+?\/-\/merge_requests\/(\d+)/g
@@ -112,8 +115,36 @@ const isLive = (pr: PullRequest | null) =>
 // runs session.start again, which works it out anew.
 let branch: string | null | undefined
 
+// The badge waiting to replace a merged or closed one; any newer badge
+// cancels it.
+let lingering: Timer | null = null
+
 async function show($: EngineInterface, pr: PullRequest | null) {
+  lingering?.cancel()
+  lingering = null
   await update($, prAtom, () => pr)
+}
+
+const hasEnded = (pr: PullRequest | null) =>
+  pr !== null && pr.host === 'github' && (pr.state === 'merged' || pr.state === 'closed')
+
+// Shows the badge of the branch now, after LINGER_MS when the one shown is a
+// merged or closed pull request of another branch. The wait is the clock's, so
+// the command that changed the branch does not wait for it.
+async function showFor($: EngineInterface, now: string | null | undefined, pr: PullRequest | null) {
+  const shown = await read($, prAtom)
+
+  if (!hasEnded(shown) || shown?.branch === now) {
+    await show($, pr)
+
+    return
+  }
+
+  lingering?.cancel()
+  lingering = $.clock.after(LINGER_MS, () => {
+    lingering = null
+    void update($, prAtom, () => pr).catch(() => {})
+  })
 }
 
 // The pull request of the folder's branch, as gh knows it. A merge request
@@ -123,7 +154,7 @@ async function lookUp($: EngineInterface) {
   branch = now
 
   if (now === undefined || now === null) {
-    await show($, null)
+    await showFor($, now, null)
 
     return
   }
@@ -131,10 +162,10 @@ async function lookUp($: EngineInterface) {
   const found = await ghView($)
 
   if (found) {
-    await show($, { host: 'github', ...found, branch: now })
+    await showFor($, now, { host: 'github', ...found, branch: now })
   } else {
     const shown = await read($, prAtom)
-    await show($, found === undefined && shown?.branch === now ? shown : null)
+    await showFor($, now, found === undefined && shown?.branch === now ? shown : null)
   }
 }
 

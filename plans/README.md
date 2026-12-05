@@ -49,3 +49,4 @@ One line per plan, by issue number:
 - [#23](23-chore-issues-in-catalan.md) · chore(harness): les issues, les èpiques i els plans, en català
 - [#25](25-feat-pr-status-title.md) · feat(pr-status): el badge mostra el títol de la pull request
 - [#27](27-chore-plan-decisions-and-escapes.md) · chore(harness): el paràgraf de decisions als plans i els escapaments `\u` al codi
+- [#29](29-fix-pr-status-merged-linger.md) · fix(pr-status): el badge en estat merged o closed es queda uns segons quan la branca canvia
