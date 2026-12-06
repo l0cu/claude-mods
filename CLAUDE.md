@@ -24,6 +24,11 @@ translation of README.md and says the same.
    - **Stop and say so** when something found on the way would change the approach or a task.
      Never adjust a task quietly. A task the user adds or changes goes into the plan, and into
      the issue's body (what changes and its acceptance criteria), before it is done.
+   - **The issue's body says what the pull request delivers**, as a user of the plugin sees
+     it, the new version included. Behaviour found on the way that the body does not describe
+     goes into the plan's paragraph in the commit that makes it, and into the issue's body
+     before the pull request. Documentation, the CHANGELOG and install-prompt steps stay in the
+     plan alone.
    - **Stop and ask** at any doubt the plan does not settle. Never guess what the user wants.
 5. **A summary, then the pull request**, which says `Closes #<issue>`. Show the commits, what
    changed, what was found and what was not verified, and ask for an explicit ok. Only then push

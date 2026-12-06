@@ -24,8 +24,10 @@ l'aprovació, i per què.>
 ```
 
 - **The paragraph** between **Branca** and **Progrés** says what changes, what was decided with
-  the user, and which tasks were added or changed after the approval and why. It is updated in
-  the same commit as such a task, so the plan alone explains the issue's outcome.
+  the user, which tasks were added or changed after the approval and why, and the behaviour
+  found on the way. It is updated in the same commit as such a task or behaviour, so the plan
+  alone explains the issue's outcome; behaviour found on the way goes into the issue's body
+  too ([CLAUDE.md](../CLAUDE.md#order-of-work)).
 - A table, not a `- [ ]` checklist: it reads well in the editor's preview and on GitHub alike.
 - **Files**: a Markdown document of the repository is a relative link, its name in backticks as
   the text; every other file stays a name in backticks. File names only (no paths) unless two
@@ -52,3 +54,4 @@ One line per plan, by issue number:
 - [#29](29-fix-pr-status-merged-linger.md) · fix(pr-status): el badge en estat merged o closed es queda uns segons quan la branca canvia
 - [#32](32-feat-pr-status-my-open-prs.md) · feat(pr-status): les meves altres pull requests obertes, al costat de la de la branca
 - [#33](33-feat-pr-status-gitlab-glab.md) · feat(pr-status): les merge requests de GitLab amb glab, com les de GitHub
+- [#36](36-chore-issue-body-delivers.md) · chore(harness): el cos de la issue diu el que lliura la pull request
