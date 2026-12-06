@@ -246,10 +246,14 @@ test('another branch shows its own pull request, or none', async ($, on) => {
   await $.tool.call({ tool: 'Bash', command: 'git checkout other' })
   expect(await badge($)).toMatchObject({ alt: 'Pull request, merged', label: '#90' })
 
-  // A command that names no git, gh or folder change asks nothing.
+  // A command that names no git, gh or folder change asks nothing before it
+  // is done; then only the branch, which has not changed.
   const asked = w.ran.length
   await $.tool.call({ tool: 'Bash', command: 'ls -la' })
   expect(w.ran.length).toBe(asked)
+
+  await clock.settle()
+  expect(w.ran.slice(asked)).toEqual([['git', 'branch', '--show-current']])
 })
 
 for (const ended of ['MERGED', 'CLOSED'] as const) {
@@ -634,5 +638,89 @@ test('a branch named with digits alone does not take the merge request of that n
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
   await clock.settle()
 
+  expect(await badge($)).toBeNull()
+})
+
+// A watcher outside the plugin (a node script) sees the merge, and the branch
+// is left before the two-minute refresh: the badge still says open.
+for (const ended of ['MERGED', 'CLOSED'] as const) {
+  test(`a pull request ${ended.toLowerCase()} on GitHub while its badge said open stays two seconds once its branch is left`, async ($, on) => {
+    const clock = mock.clock(on)
+    const w = world(on, { forBranch: ghPr('OPEN'), forLink: ghPr('OPEN') })
+    shell(on, () => '')
+    await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+    await clock.settle()
+
+    w.forLink = ghPr(ended)
+    await clock.advance(60_000)
+    expect((await badge($))?.alt).toBe('Pull request, open')
+
+    w.branch = 'main'
+    w.forBranch = NO_PR
+    await $.tool.call({ tool: 'Bash', command: 'git switch main' })
+    expect(await badge($)).toMatchObject({ alt: `Pull request, ${ended.toLowerCase()}`, label: '#97' })
+
+    await clock.advance(1_999)
+    expect((await badge($))?.label).toBe('#97')
+
+    await clock.advance(1)
+    expect(await badge($)).toBeNull()
+  })
+}
+
+test('a pull request still open, or one gh cannot answer for, gives way at once', async ($, on) => {
+  const clock = mock.clock(on)
+  const w = world(on, { forBranch: ghPr('OPEN'), forLink: ghPr('OPEN') })
+  shell(on, () => '')
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  await clock.settle()
+
+  w.branch = 'other'
+  w.forBranch = ghPr('OPEN', false, 90)
+  await $.tool.call({ tool: 'Bash', command: 'git checkout other' })
+  expect(w.ran).toContainEqual(['gh', 'pr', 'view', PR, '--json', 'number,url,state,isDraft,title'])
+  expect((await badge($))?.label).toBe('#90')
+
+  w.branch = 'main'
+  w.forBranch = NO_PR
+  w.forLink = failed('error connecting to api.github.com')
+  await $.tool.call({ tool: 'Bash', command: 'git switch main' })
+  expect(await badge($)).toBeNull()
+})
+
+test('a merge request merged on GitLab while its badge said open stays two seconds too', async ($, on) => {
+  const clock = mock.clock(on)
+  const w = world(on, { forBranch: NOT_GITHUB, mrForBranch: glabMr('opened'), mrForLink: glabMr('opened') })
+  shell(on, () => '')
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await clock.settle()
+
+  w.mrForLink = glabMr('merged')
+  w.branch = 'main'
+  w.mrForBranch = failed('no open merge request available for "main"')
+  await $.tool.call({ tool: 'Bash', command: 'git switch main' })
+  expect(await badge($)).toMatchObject({ alt: 'Merge request, merged', label: '!12' })
+
+  await clock.advance(2_000)
+  expect(await badge($)).toBeNull()
+})
+
+test('a script that switches the branch (post-merge) is seen once it is done, the merged badge staying two seconds', async ($, on) => {
+  const clock = mock.clock(on)
+  const w = world(on, { forBranch: ghPr('OPEN'), forLink: ghPr('OPEN') })
+  shell(on, () => '')
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  await clock.settle()
+
+  w.forLink = ghPr('MERGED')
+  w.branch = 'main'
+  w.forBranch = NO_PR
+  await $.tool.call({ tool: 'Bash', command: 'node scripts/post-merge.mjs 106-fix-site-footer' })
+  expect((await badge($))?.alt).toBe('Pull request, open')
+
+  await clock.settle()
+  expect(await badge($)).toMatchObject({ alt: 'Pull request, merged', label: '#97' })
+
+  await clock.advance(2_000)
   expect(await badge($)).toBeNull()
 })

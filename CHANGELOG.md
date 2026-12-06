@@ -4,6 +4,18 @@ Versions of the plugins in this marketplace, each under `## <plugin>
 <version>`. Each release is tagged `<plugin>--v<version>` (`usage-v<version>`
 up to usage 0.6.4).
 
+## pr-status 0.4.1
+
+- A pull or merge request merged or closed on the website while its badge
+  still said open (a watcher saw the merge, then `post-merge` left the
+  branch before the two-minute refresh) now stays two seconds once its
+  branch is left, as 0.2.1 meant: when the branch changes, a badge still open
+  or a draft is asked again by its link first. One still open gives way at
+  once, as before.
+- The branch is also read after any other Bash or PowerShell command, once
+  the command is done and without making it wait, so a script that switches
+  it (`node scripts/post-merge.mjs`) is seen at once.
+
 ## pr-status 0.4.0
 
 - GitLab is read with `glab`, as GitHub with `gh`: where `gh` cannot answer,

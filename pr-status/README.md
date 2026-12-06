@@ -40,8 +40,8 @@ the rest.
   `gh pr create`, `glab mr create` or `git push`, the plugin takes the last
   pull or merge request link in its output. GitLab prints the merge request's
   link on a `git push -o merge_request.create`, or when the branch has one.
-- **The branch's own:** at session start, and when the branch changes after a
-  `git`, `gh`, `glab` or folder change command, it asks
+- **The branch's own:** at session start, and when the branch changes, it
+  asks
   `gh pr view --json number,url,state,isDraft,title`; where `gh` cannot answer
   (a project not on GitHub, no `gh`), it asks
   `glab mr view <branch> -F json`. A merge request GitLab is merging
@@ -50,10 +50,16 @@ the rest.
   again by its link every two minutes, and at once after a `gh pr` or
   `glab mr` command (`gh pr merge`, `glab mr close`), until it is merged or
   closed. The link a command prints is asked the same way.
+- **Seeing the branch change:** after a `git`, `gh`, `glab` or folder change
+  command, the branch is read before the command's result is handed back;
+  after any other command (a script such as `node scripts/post-merge.mjs` may
+  switch it), it is read once the command is done, without making it wait.
 - **Leaving its branch:** a merged or closed pull or merge request stays two
   seconds after the branch changes, so the state it ended in is seen; then the
-  new branch's badge, or none, takes its place. A badge made in those two
-  seconds shows at once.
+  new branch's badge, or none, takes its place. One the badge still shows as
+  open or a draft is asked again by its link first, so one merged on the
+  website a moment before (seen by a watcher, then `post-merge`) stays too. A
+  badge made in those two seconds shows at once.
 - **Your other pull or merge requests:** listed with
   `gh pr list --author @me --state open --json number,url,state,isDraft,title,headRefName`,
   or where `gh` cannot answer with `glab mr list --author @me -F json`, at
@@ -68,8 +74,8 @@ branch clears one; coming back to it does not find it again.
 
 ## What it reads and runs
 
-- **Commands:** `git branch --show-current` after a command that may change
-  the branch, `gh pr view` and `gh pr list`, and on GitLab `glab mr view` and
+- **Commands:** `git branch --show-current` after each Bash or PowerShell
+  command, `gh pr view` and `gh pr list`, and on GitLab `glab mr view` and
   `glab mr list`, as above, in the session's folder. `gh` uses the account
   you are signed in to (`gh auth login`); `glab` the one of `glab auth login`,
   or a `GITLAB_TOKEN` in the environment. Without them, pull and merge
