@@ -10,7 +10,7 @@ written in Catalan, like its issue; a plan made before #23 stays in English.
 **Branca** `<issue>-<type>-<slug>` · **Èpica** #<èpica>
 
 <Què canvia. Què es va decidir amb l'usuari. Les tasques afegides o canviades després de
-l'aprovació, i per què.>
+l'aprovació, i per què. El comportament trobat pel camí.>
 
 **Progrés** <fetes> / <total>
 
