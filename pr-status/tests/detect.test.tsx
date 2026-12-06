@@ -72,17 +72,17 @@ function others(on: On) {
 const NO_PR = failed('no pull requests found for branch "main"')
 const NOT_GITHUB = failed('none of the git remotes configured for this repository point to a known GitHub host')
 
-// What `glab mr view -F json` answers for merge request !12 (GitLab's API:
-// `opened`, `merged`, `closed`), as glab 1.135.0 does.
+// What `glab mr view -F json` answers for merge request !12 of branch
+// `feature` (GitLab's API: `opened`, `merged`, `closed`), as glab 1.135.0 does.
 const MR_TITLE = 'pr-status: merge requests read with glab'
-const glabMr = (state: string, draft = false, iid = 12, title = MR_TITLE) =>
+const glabMr = (state: string, draft = false, iid = 12, branch = 'feature') =>
   ok(
     JSON.stringify({
       iid,
       state,
       draft,
-      title,
-      source_branch: 'feature',
+      title: MR_TITLE,
+      source_branch: branch,
       web_url: `https://gitlab.com/group/sub.group/repo/-/merge_requests/${iid}`,
     }),
   )
@@ -502,7 +502,7 @@ test('a draft merge request is a draft; one GitLab is merging (locked) is open',
   expect((await badge($))?.alt).toBe('Merge request, draft')
 
   w.branch = 'other'
-  w.mrForBranch = glabMr('locked', false, 13)
+  w.mrForBranch = glabMr('locked', false, 13, 'other')
   await $.tool.call({ tool: 'Bash', command: 'git switch other' })
   expect(await badge($)).toMatchObject({ alt: 'Merge request, open', label: '!13' })
 })
@@ -537,7 +537,7 @@ test('an open merge request is asked again every two minutes, until it is merged
   expect(linkAsks()).toBe(2)
 })
 
-test('glab mr merge on the same branch asks the state again at once', async ($, on) => {
+test('a glab mr command on the same branch asks the state again at once', async ($, on) => {
   const clock = mock.clock(on)
   const w = world(on, { forBranch: NOT_GITHUB, mrForBranch: glabMr('opened'), mrForLink: glabMr('opened') })
   shell(on, () => '')
@@ -625,4 +625,14 @@ test('on GitHub, glab is not asked for the list', async ($, on) => {
   await clock.advance(2 * 60_000)
 
   expect(w.ran).not.toContainEqual(MR_LIST)
+})
+
+test('a branch named with digits alone does not take the merge request of that number', async ($, on) => {
+  const clock = mock.clock(on)
+  // glab reads `123` as merge request !123, of another branch.
+  world(on, { branch: '123', forBranch: NOT_GITHUB, mrForBranch: glabMr('opened', false, 123, 'feature') })
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await clock.settle()
+
+  expect(await badge($)).toBeNull()
 })

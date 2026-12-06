@@ -22,7 +22,10 @@ Comprovat el 2026-12-06 amb `glab` 1.135.0 al portàtil, en projectes de gitlab.
 
 L'estat `locked` (una MR mentre GitLab la fusiona) es mostra com a oberta. La versió passa a
 0.4.0. Trobat a la T1: com que ara una MR pot passar a fusionada o tancada, també es queda dos
-segons quan es deixa la seva branca, com una pull request de GitHub.
+segons quan es deixa la seva branca, com una pull request de GitHub. Trobat a la revisió: una
+branca que es diu només amb xifres, `glab mr view 123` la llegeix com el número d'una MR; per
+això la MR que respon `glab` per a una branca només es pren si la seva `source_branch` és aquesta
+branca.
 
 **Progrés** 3 / 3
 
