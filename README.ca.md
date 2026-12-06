@@ -9,7 +9,7 @@ s'instal·la per separat: pots instal·lar-ne els que vulguis.
 | --- | --- | --- |
 | **[usage](#usage)** | Una banda a sobre del quadre de text amb el consum del teu pla: les finestres de 5 hores i setmanal, i la de Fable | `/plugin install usage@claude-mods` |
 | **[e2e-progress](#e2e-progress)** | Una banda groga a sobre del quadre de text amb el progrés d'una execució de Playwright | `/plugin install e2e-progress@claude-mods` |
-| **[pr-status](#pr-status)** | El pull request o merge request de la branca, amb la icona del seu estat i un enllaç, i després els teus altres pull requests oberts | `/plugin install pr-status@claude-mods` |
+| **[pr-status](#pr-status)** | El pull request o merge request de la branca, amb la icona del seu estat i un enllaç, i després els teus altres oberts | `/plugin install pr-status@claude-mods` |
 
 - [Inici ràpid](#inici-ràpid): afegir el marketplace, instal·lar, actualitzar
 - [usage](#usage): què mostra, què llegeix i què envia, instal·lar-lo des de
@@ -318,34 +318,36 @@ anglès)
 
 El pull request (GitHub) o merge request (GitLab) de la branca de la sessió,
 amb la icona de GitHub del seu estat (obert, esborrany, fusionat, tancat), el
-seu número (`#97`, `!12`) i el seu títol, que hi enllacen. Un merge request de
-GitLab mostra només el número. Després, els teus altres pull requests oberts o
-en esborrany del mateix repositori de GitHub, cadascun amb la seva icona i el
-seu enllaç: com a molt cinc, i després `+N`.
+seu número (`#97`, `!12`) i el seu títol, que hi enllacen. Després, els teus
+altres pull requests o merge requests oberts o en esborrany del mateix
+repositori, cadascun amb la seva icona i el seu enllaç: com a molt cinc, i
+després `+N`. GitHub es llegeix amb `gh`, i GitLab amb `glab`.
 
 - **Terminal i Claude Code Desktop:** a la dreta del peu del quadre de text,
   després dels modes de la sessió, amb el títol de la branca tallat a 40
   columnes i els altres amb la icona i el número, sense títol. El terminal no
   dibuixa la icona: el número pren el color de l'estat.
 - **VS Code:** la banda a sobre del quadre de text, una fila per pull request
-  amb el seu títol, perquè VS Code no dona als plugins cap lloc al peu del
-  quadre de text.
+  o merge request amb el seu títol, perquè VS Code no dona als plugins cap lloc
+  al peu del quadre de text.
 
 ### Com el troba
 
 Agafa l'enllaç que `gh pr create`, `glab mr create` o `git push` escriuen a la
-sessió, i demana a `gh pr view` el pull request de la branca en començar la
-sessió i cada cop que la branca canvia. Un pull request obert o en esborrany a
-GitHub es torna a consultar cada dos minuts fins que es fusiona o es tanca, i un
-cop fusionat o tancat es queda dos segons després de deixar la seva branca. Els
-merge requests de GitLab es queden amb l'estat amb què es van crear: el plugin
-no fa servir `glab` per tornar-los a consultar. Els teus altres pull requests
-els llista `gh pr list --author @me --state open` en començar la sessió, quan
-la branca canvia, cada dos minuts i després d'una ordre `gh pr`.
+sessió, i demana a `gh pr view` (a GitLab, `glab mr view`) el de la branca en
+començar la sessió i cada cop que la branca canvia. Un d'obert o en esborrany
+es torna a consultar cada dos minuts fins que es fusiona o es tanca, i un cop
+fusionat o tancat es queda dos segons després de deixar la seva branca. Els
+teus altres els llista `gh pr list --author @me` (a GitLab,
+`glab mr list --author @me`) en començar la sessió, quan la branca canvia,
+cada dos minuts i després d'una ordre `gh pr` o `glab mr`. Sense `gh` o `glab`
+amb la sessió iniciada, només troba els que crea la sessió, i es queden amb
+l'estat amb què es van crear.
 
-Només executa `git branch --show-current`, `gh pr view` i `gh pr list`, no fa
-cap petició de xarxa pròpia i no escriu cap fitxer. Els detalls són a
-[pr-status/README.md](pr-status/README.md) (en anglès).
+Només executa `git branch --show-current`, `gh pr view`, `gh pr list`,
+`glab mr view` i `glab mr list`, no fa cap petició de xarxa pròpia i no escriu
+cap fitxer. Els detalls són a [pr-status/README.md](pr-status/README.md) (en
+anglès).
 
 ### Instal·lar pr-status des de GitHub demanant-ho a Claude
 
@@ -402,9 +404,12 @@ servir només l'ordre `claude plugin` des del shell; no editis a mà res de
 8. Torna a executar les dues llistes i comprova: `claude-mods` té
    `source: github` i `repo: l0cu/claude-mods`; l'única entrada `pr-status@…`
    és `pr-status@claude-mods`, amb `enabled: true` i la versió del pas 6.
-9. Executa `gh --version` i `gh auth status`, i digues-me si `gh` hi és i té la
-   sessió iniciada: sense, el plugin només troba els pull requests creats des
-   de la sessió, i no en segueix l'estat.
+9. Executa `gh --version` i `gh auth status`, i `glab --version` i
+   `glab auth status`, i digues-me si cadascun hi és i té la sessió iniciada:
+   GitHub es llegeix amb `gh`, i GitLab amb `glab` (amb la sessió iniciada, o
+   amb un `GITLAB_TOKEN`). Sense, el plugin només troba els pull requests o
+   merge requests creats des de la sessió, no en segueix l'estat, i no mostra
+   cap dels meus altres.
 10. Respon-me amb el que has trobat, el que has desinstal·lat o tret, i la
     versió d'abans, la d'ara i la de GitHub. Si el pas 3 ha llistat altres
     plugins, digues-me que els torni a instal·lar des de GitHub. Recorda'm que
