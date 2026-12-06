@@ -12,15 +12,17 @@ const othersAtom = atom({ plugin: 'pr-status', key: 'others' } as const, [], {
   shape: 'others-1',
 })
 
-// An open or draft pull request on GitHub is asked again this often, so the
+// An open or draft pull or merge request is asked again this often, so the
 // badge turns merged or closed when that happens on the website; the list of
-// the user's other pull requests is read again as often, so one merged or
-// closed on the website leaves it.
+// the user's other pull or merge requests is read again as often, so one merged
+// or closed on the website leaves it.
 const REFRESH_MS = 2 * 60_000
-const GH_TIMEOUT_MS = 10_000
+// What gh or glab may take to answer.
+const CLI_TIMEOUT_MS = 10_000
 const GIT_TIMEOUT_MS = 5_000
-// A merged or closed pull request stays this long once its branch is left, so
-// the state it ended in is seen before the new branch's badge takes its place.
+// A merged or closed pull or merge request stays this long once its branch is
+// left, so the state it ended in is seen before the new branch's badge takes
+// its place.
 const LINGER_MS = 2_000
 
 const GITHUB_URL = /https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/(\d+)/g
@@ -31,10 +33,11 @@ const GITLAB_URL = /https:\/\/[\w.-]+(?:\/[\w.-]+)+?\/-\/merge_requests\/(\d+)/g
 // with the merge request's link when it makes one (`-o merge_request.create`)
 // or the branch has one.
 const CREATES = /\b(?:gh\s+pr\s+create|glab\s+mr\s+create|git\s+push)\b/
-// Commands after which the folder's branch may be another one, or the pull
-// request in another state (`gh pr ready`, `gh pr merge`, `gh pr close`).
+// Commands after which the folder's branch may be another one, or the pull or
+// merge request in another state (`gh pr ready`, `gh pr merge`, `glab mr merge`,
+// `glab mr close`).
 const MAY_MOVE = /\b(?:git|gh|glab|cd|Set-Location|Push-Location|Pop-Location)\b/
-const CHANGES_PR = /\bgh\s+pr\b/
+const CHANGES_PR = /\b(?:gh\s+pr|glab\s+mr)\b/
 
 type Link = Pick<PullRequest, 'host' | 'number' | 'url'>
 
@@ -89,7 +92,7 @@ async function ghView($: EngineInterface, target?: string): Promise<GhPr | null 
   let ran
 
   try {
-    ran = await $.process.run(argv, { timeoutMs: GH_TIMEOUT_MS })
+    ran = await $.process.run(argv, { timeoutMs: CLI_TIMEOUT_MS })
   } catch {
     return undefined
   }
@@ -105,25 +108,91 @@ async function ghView($: EngineInterface, target?: string): Promise<GhPr | null 
   }
 }
 
-// `gh pr list` of the user's open and draft pull requests in the folder's
-// repository, each with its branch. undefined: gh could not tell, as for
-// `ghView`.
-async function ghList($: EngineInterface): Promise<PullRequest[] | undefined> {
-  const argv = [
-    'gh',
-    'pr',
-    'list',
-    '--author',
-    '@me',
-    '--state',
-    'open',
-    '--json',
-    'number,url,state,isDraft,title,headRefName',
-  ]
+// One merge request as glab's JSON gives it (GitLab's API): `opened`, and
+// `locked` while GitLab merges it, are open or a draft. undefined when it lacks
+// its number or link.
+function fromGlab(json: unknown): GhPr | undefined {
+  if (json === null || typeof json !== 'object') {
+    return undefined
+  }
+
+  const mr = json as { iid?: unknown; web_url?: unknown; state?: unknown; draft?: unknown; title?: unknown }
+
+  if (typeof mr.iid !== 'number' || typeof mr.web_url !== 'string') {
+    return undefined
+  }
+
+  const state: PullRequestState =
+    mr.state === 'merged' ? 'merged' : mr.state === 'closed' ? 'closed' : mr.draft === true ? 'draft' : 'open'
+
+  const title = typeof mr.title === 'string' && mr.title.trim() !== '' ? mr.title.trim() : null
+
+  return { number: mr.iid, url: mr.web_url, state, title }
+}
+
+// `glab mr view`, for a branch by its name or for one merge request by its
+// link: with no branch named, glab finds only an open one. null: glab answered
+// that the branch has none. undefined: glab could not tell (not installed,
+// signed out, offline, or a folder whose remote is not GitLab's), or answered
+// for another branch's (`branch` named, and a name of digits alone, which glab
+// may read as a merge request's number).
+async function glabView($: EngineInterface, target: string, branch?: string): Promise<GhPr | null | undefined> {
   let ran
 
   try {
-    ran = await $.process.run(argv, { timeoutMs: GH_TIMEOUT_MS })
+    ran = await $.process.run(['glab', 'mr', 'view', target, '-F', 'json'], { timeoutMs: CLI_TIMEOUT_MS })
+  } catch {
+    return undefined
+  }
+
+  if (ran.exitCode !== 0) {
+    return /no (?:open )?merge requests? (?:available|found)/i.test(ran.stderr) ? null : undefined
+  }
+
+  try {
+    const json: unknown = JSON.parse(ran.stdout)
+    const head = (json as { source_branch?: unknown } | null)?.source_branch
+
+    return branch === undefined || head === branch ? fromGlab(json) : undefined
+  } catch {
+    return undefined
+  }
+}
+
+type Found = GhPr & Pick<PullRequest, 'host'>
+
+// The pull or merge request of the folder's branch `now`: gh is asked first,
+// and glab only where gh could not tell. null: the one that answered found
+// none. undefined: neither could tell.
+async function viewBranch($: EngineInterface, now: string): Promise<Found | null | undefined> {
+  const onGitHub = await ghView($)
+
+  if (onGitHub !== undefined) {
+    return onGitHub && { host: 'github', ...onGitHub }
+  }
+
+  const onGitLab = await glabView($, now, now)
+
+  return onGitLab && { host: 'gitlab', ...onGitLab }
+}
+
+// One pull or merge request asked again by its link, of the tool of its host.
+const viewLink = ($: EngineInterface, pr: Link) => (pr.host === 'github' ? ghView($, pr.url) : glabView($, pr.url))
+
+// A list gh or glab prints as JSON, each item read with `toPr` and its branch
+// taken from the field `head`. undefined: the tool could not tell, as for
+// `ghView`.
+async function listOf(
+  $: EngineInterface,
+  argv: string[],
+  host: PullRequest['host'],
+  toPr: (json: unknown) => GhPr | undefined,
+  head: string,
+): Promise<PullRequest[] | undefined> {
+  let ran
+
+  try {
+    ran = await $.process.run(argv, { timeoutMs: CLI_TIMEOUT_MS })
   } catch {
     return undefined
   }
@@ -140,15 +209,36 @@ async function ghList($: EngineInterface): Promise<PullRequest[] | undefined> {
     }
 
     return listed.flatMap((json: unknown) => {
-      const pr = fromGh(json)
-      const head = (json as { headRefName?: unknown } | null)?.headRefName
+      const pr = toPr(json)
+      const branch = (json as Record<string, unknown> | null)?.[head]
 
-      return pr ? [{ host: 'github' as const, ...pr, branch: typeof head === 'string' ? head : null }] : []
+      return pr ? [{ host, ...pr, branch: typeof branch === 'string' ? branch : null }] : []
     })
   } catch {
     return undefined
   }
 }
+
+// `gh pr list` of the user's open and draft pull requests in the folder's
+// repository, each with its branch.
+const ghList = ($: EngineInterface) =>
+  listOf(
+    $,
+    ['gh', 'pr', 'list', '--author', '@me', '--state', 'open', '--json', 'number,url,state,isDraft,title,headRefName'],
+    'github',
+    fromGh,
+    'headRefName',
+  )
+
+// `glab mr list` of the user's open and draft merge requests in the folder's
+// project (glab lists only open ones unless asked for more), each with its
+// branch.
+const glabList = ($: EngineInterface) =>
+  listOf($, ['glab', 'mr', 'list', '--author', '@me', '-F', 'json'], 'gitlab', fromGlab, 'source_branch')
+
+// The user's other pull or merge requests: gh is asked first, and glab only
+// where gh could not tell. undefined: neither could tell.
+const listOthers = async ($: EngineInterface) => (await ghList($)) ?? (await glabList($))
 
 // The folder's branch: null on a detached HEAD, undefined outside a git
 // repository or where git did not answer.
@@ -162,8 +252,7 @@ async function branchOf($: EngineInterface): Promise<string | null | undefined> 
   }
 }
 
-const isLive = (pr: PullRequest | null) =>
-  pr !== null && pr.host === 'github' && (pr.state === 'open' || pr.state === 'draft')
+const isLive = (pr: PullRequest | null) => pr !== null && (pr.state === 'open' || pr.state === 'draft')
 
 // The branch the badge was last worked out for. A reload starts it over, and
 // runs session.start again, which works it out anew.
@@ -179,12 +268,11 @@ async function show($: EngineInterface, pr: PullRequest | null) {
   await update($, prAtom, () => pr)
 }
 
-const hasEnded = (pr: PullRequest | null) =>
-  pr !== null && pr.host === 'github' && (pr.state === 'merged' || pr.state === 'closed')
+const hasEnded = (pr: PullRequest | null) => pr !== null && (pr.state === 'merged' || pr.state === 'closed')
 
 // Shows the badge of the branch now, after LINGER_MS when the one shown is a
-// merged or closed pull request of another branch. The wait is the clock's, so
-// the command that changed the branch does not wait for it.
+// merged or closed pull or merge request of another branch. The wait is the
+// clock's, so the command that changed the branch does not wait for it.
 async function showFor($: EngineInterface, now: string | null | undefined, pr: PullRequest | null) {
   const shown = await read($, prAtom)
 
@@ -201,9 +289,9 @@ async function showFor($: EngineInterface, now: string | null | undefined, pr: P
   })
 }
 
-// The user's other pull requests: those gh lists, or, where gh could not
-// tell, those listed before; never the one of the folder's branch `now`, nor
-// the one the badge shows. Outside a git repository, none.
+// The user's other pull or merge requests: those gh or glab lists, or, where
+// neither could tell, those listed before; never the one of the folder's
+// branch `now`, nor the one the badge shows. Outside a git repository, none.
 async function keepOthers($: EngineInterface, now: string | null | undefined, listed: PullRequest[] | undefined) {
   if (now === undefined) {
     await update($, othersAtom, () => [])
@@ -213,21 +301,22 @@ async function keepOthers($: EngineInterface, now: string | null | undefined, li
 
   const shown = await read($, prAtom)
   const isShown = (pr: PullRequest) =>
-    (now !== null && pr.branch === now) || (shown?.host === 'github' && shown.number === pr.number)
+    (now !== null && pr.branch === now) || (shown?.host === pr.host && shown.number === pr.number)
 
   await update($, othersAtom, kept => (listed ?? kept).filter(pr => !isShown(pr)))
 }
 
 // The list read again for the branch last worked out; outside a git
-// repository gh is not asked.
+// repository neither gh nor glab is asked.
 async function readOthers($: EngineInterface) {
   const now = branch
-  await keepOthers($, now, now === undefined ? undefined : await ghList($))
+  await keepOthers($, now, now === undefined ? undefined : await listOthers($))
 }
 
-// The pull request of the folder's branch, as gh knows it, and the user's
-// others, asked at the same time. A merge request (or a pull request gh
-// cannot see) stays while its branch is the same.
+// The pull or merge request of the folder's branch, as gh or glab knows it,
+// and the user's others, asked at the same time. One that neither can see
+// (made in the session, with no gh or glab to ask) stays while its branch is
+// the same.
 async function lookUp($: EngineInterface) {
   const now = await branchOf($)
   branch = now
@@ -239,15 +328,15 @@ async function lookUp($: EngineInterface) {
     return
   }
 
-  const listing = ghList($)
+  const listing = listOthers($)
 
   if (now === null) {
     await showFor($, now, null)
   } else {
-    const found = await ghView($)
+    const found = await viewBranch($, now)
 
     if (found) {
-      await showFor($, now, { host: 'github', ...found, branch: now })
+      await showFor($, now, { ...found, branch: now })
     } else {
       const shown = await read($, prAtom)
       await showFor($, now, found === undefined && shown?.branch === now ? shown : null)
@@ -257,16 +346,17 @@ async function lookUp($: EngineInterface) {
   await keepOthers($, now, await listing)
 }
 
-// The state and title of the pull request shown, asked again; GitLab's stay
-// as made, and so does a merged or closed one waiting to give way.
+// The state and title of the pull or merge request shown, asked again of gh
+// or glab by its link; one neither answers for stays as it was, and so does a
+// merged or closed one waiting to give way.
 async function refresh($: EngineInterface) {
   const shown = await read($, prAtom)
 
-  if (shown === null || shown.host !== 'github' || lingering !== null) {
+  if (shown === null || lingering !== null) {
     return
   }
 
-  const found = await ghView($, shown.url)
+  const found = await viewLink($, shown)
 
   if (found) {
     await show($, { ...shown, state: found.state, title: found.title })
@@ -281,15 +371,15 @@ async function refreshIfLive($: EngineInterface) {
 
 // What a finished Bash or PowerShell command changes: a link in its output
 // is the pull or merge request it made; otherwise the branch, or the state of
-// the pull request shown, may have moved. After a `gh pr` command the list of
-// the user's other pull requests is read again too.
+// the pull or merge request shown, may have moved. After a `gh pr` or
+// `glab mr` command the list of the user's other ones is read again too.
 async function follow($: EngineInterface, command: string, output: string) {
   const link = CREATES.test(command) ? lastLink(output) : null
 
   if (link) {
     branch = await branchOf($)
     const listing = CHANGES_PR.test(command) ? readOthers($) : null
-    const found = link.host === 'github' ? await ghView($, link.url) : undefined
+    const found = await viewLink($, link)
     const state: PullRequestState = found?.state ?? (/--draft\b/.test(command) ? 'draft' : 'open')
     await show($, { ...link, state, title: found?.title ?? null, branch: branch ?? null })
     await listing

@@ -4,6 +4,19 @@ Versions of the plugins in this marketplace, each under `## <plugin>
 <version>`. Each release is tagged `<plugin>--v<version>` (`usage-v<version>`
 up to usage 0.6.4).
 
+## pr-status 0.4.0
+
+- GitLab is read with `glab`, as GitHub with `gh`: where `gh` cannot answer,
+  the branch's merge request is asked with `glab mr view <branch> -F json`,
+  with its title and state (`locked`, while GitLab merges it, shows as open),
+  asked again every two minutes and after a `glab mr` command, and the link a
+  command prints is asked the same way. A merged or closed one stays two
+  seconds once its branch is left, as a pull request does. Your other open
+  and draft merge requests are listed with `glab mr list --author @me -F json`
+  and drawn as the other pull requests are, `!number` with its icon. `glab`
+  needs to be signed in (`glab auth login`) or to find a `GITLAB_TOKEN`;
+  without it, GitLab is shown as before.
+
 ## pr-status 0.3.0
 
 - Your other open and draft pull requests in the repository, after the

@@ -9,7 +9,7 @@ on its own: install any of them.
 | --- | --- | --- |
 | **[usage](#usage)** | A band above the prompt with your plan's usage: the 5-hour and weekly windows, and Fable's | `/plugin install usage@claude-mods` |
 | **[e2e-progress](#e2e-progress)** | A yellow band above the prompt with the progress of a Playwright run | `/plugin install e2e-progress@claude-mods` |
-| **[pr-status](#pr-status)** | The branch's pull or merge request, as its state's icon and a link to it, and your other open pull requests after it | `/plugin install pr-status@claude-mods` |
+| **[pr-status](#pr-status)** | The branch's pull or merge request, as its state's icon and a link to it, and your other open ones after it | `/plugin install pr-status@claude-mods` |
 
 - [Quick start](#quick-start): add the marketplace, install, update
 - [usage](#usage): what it shows, what it reads and sends, install it from
@@ -302,33 +302,35 @@ the shell; do not edit anything under `~/.claude` by hand.
 
 The pull request (GitHub) or merge request (GitLab) of the session's branch,
 as GitHub's icon for its state (open, draft, merged, closed), its number
-(`#97`, `!12`) and its title, which link to it. A GitLab merge request shows
-its number alone. After it, your other open and draft pull requests in the
-same repository on GitHub, each with its icon and its own link: at most five,
-then `+N`.
+(`#97`, `!12`) and its title, which link to it. After it, your other open and
+draft pull or merge requests in the same repository, each with its icon and
+its own link: at most five, then `+N`. GitHub is read with `gh`, GitLab with
+`glab`.
 
 - **Terminal and Claude Code Desktop:** at the right of the prompt's footer,
   after the session's modes, the branch's title cut to 40 columns and the
   others as their icon and number alone, with no title. The terminal draws no
   icon: the number takes the state's colour.
-- **VS Code:** the band above the prompt, a row for each pull request with its
-  title, since VS Code gives plugins no place in the prompt's footer.
+- **VS Code:** the band above the prompt, a row for each pull or merge
+  request with its title, since VS Code gives plugins no place in the
+  prompt's footer.
 
 ### How it finds it
 
 It takes the link that `gh pr create`, `glab mr create` or `git push` prints
-in the session, and asks `gh pr view` for the branch's own pull request at
-session start and whenever the branch changes. An open or draft pull request
-on GitHub is asked again every two minutes until it is merged or closed, and
-once merged or closed it stays two seconds after its branch is left.
-GitLab's merge requests keep the state they were made in: the plugin does not
-use `glab` to ask again. Your other pull requests are listed with
-`gh pr list --author @me --state open` at session start, when the branch
-changes, every two minutes and after a `gh pr` command.
+in the session, and asks `gh pr view` (on GitLab, `glab mr view`) for the
+branch's own at session start and whenever the branch changes. An open or
+draft one is asked again every two minutes until it is merged or closed, and
+once merged or closed it stays two seconds after its branch is left. Your
+other ones are listed with `gh pr list --author @me` (on GitLab,
+`glab mr list --author @me`) at session start, when the branch changes, every
+two minutes and after a `gh pr` or `glab mr` command. Without `gh` or `glab`
+signed in, it finds only what the session makes, and keeps the state it was
+made in.
 
-It runs only `git branch --show-current`, `gh pr view` and `gh pr list`,
-makes no network request of its own and writes no files. The details are in
-[pr-status/README.md](pr-status/README.md).
+It runs only `git branch --show-current`, `gh pr view`, `gh pr list`,
+`glab mr view` and `glab mr list`, makes no network request of its own and
+writes no files. The details are in [pr-status/README.md](pr-status/README.md).
 
 ### Install pr-status from GitHub by asking Claude
 
@@ -382,9 +384,11 @@ only the `claude plugin` command from the shell; do not edit anything under
 8. Run both lists again and check: `claude-mods` has `source: github` and
    `repo: l0cu/claude-mods`; the only `pr-status@…` entry is
    `pr-status@claude-mods`, with `enabled: true` and the version from step 6.
-9. Run `gh --version` and `gh auth status`, and tell me whether `gh` is there
-   and signed in: without it, the plugin finds only the pull requests made from
-   the session, and does not follow their state.
+9. Run `gh --version` and `gh auth status`, and `glab --version` and
+   `glab auth status`, and tell me whether each is there and signed in: GitHub
+   is read with `gh`, GitLab with `glab` (signed in, or with a `GITLAB_TOKEN`).
+   Without them, the plugin finds only the pull or merge requests made from the
+   session, does not follow their state, and shows none of my other ones.
 10. Tell me what you found, what you uninstalled or removed, and the version
     before, the version now and the version on GitHub. If step 3 listed other
     plugins, tell me to install them again from GitHub. Remind me to check in

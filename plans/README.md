@@ -51,3 +51,4 @@ One line per plan, by issue number:
 - [#27](27-chore-plan-decisions-and-escapes.md) · chore(harness): el paràgraf de decisions als plans i els escapaments `\u` al codi
 - [#29](29-fix-pr-status-merged-linger.md) · fix(pr-status): el badge en estat merged o closed es queda uns segons quan la branca canvia
 - [#32](32-feat-pr-status-my-open-prs.md) · feat(pr-status): les meves altres pull requests obertes, al costat de la de la branca
+- [#33](33-feat-pr-status-gitlab-glab.md) · feat(pr-status): les merge requests de GitLab amb glab, com les de GitHub

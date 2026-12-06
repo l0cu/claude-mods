@@ -308,3 +308,48 @@ test('at most five others, then +N for the rest', async ($, on) => {
     expect(shown.texts.at(-1)).toBe('+3')
   }
 })
+
+test('GitLab: the branch\'s merge request with its title, then the others as !number with their icon', async ($, on) => {
+  const clock = mock.clock(on)
+  const mr = (iid: number) => `https://gitlab.com/group/repo/-/merge_requests/${iid}`
+  const json = (iid: number, branch: string, draft = false) => ({
+    iid,
+    state: 'opened',
+    draft,
+    title: `merge request ${iid}`,
+    source_branch: branch,
+    web_url: mr(iid),
+  })
+  const answer = (exitCode: number, stdout: string, stderr = '') => ({
+    value: { exitCode, stdout, stderr, isStdoutTruncated: false, isStderrTruncated: false },
+  })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('process.run', (_, e) => {
+    const [cmd, , verb] = e.argv
+
+    if (cmd === 'git') {
+      return answer(0, 'feature\n')
+    }
+
+    if (cmd === 'glab' && verb === 'list') {
+      return answer(0, JSON.stringify([json(12, 'feature'), json(13, 'other'), json(14, 'wip', true)]))
+    }
+
+    if (cmd === 'glab') {
+      return answer(0, JSON.stringify(json(12, 'feature')))
+    }
+
+    return answer(1, '', 'none of the git remotes configured for this repository point to a known GitHub host')
+  })
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await clock.settle()
+
+  const footer = await drawn($, { ...FOOTER([]), surface: 'desktop' })
+  expect(footer.links).toEqual([mr(12), mr(13), mr(14)])
+  expect(footer.icons).toEqual(['Merge request, open', 'Merge request, open', 'Merge request, draft'])
+  expect(footer.texts).toEqual(['!12', ' merge request 12', '!13', '!14'])
+
+  const band = await drawn($, { ...BAND, surface: 'vscode' })
+  expect(band.links).toEqual([mr(12), mr(13), mr(14)])
+  expect(band.texts).toEqual(['!12', ' merge request 12', '!13', ' merge request 13', '!14', ' merge request 14'])
+})
