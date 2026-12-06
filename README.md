@@ -418,12 +418,17 @@ new plugin is added there.
    may stand alone; the templates are in `.github/ISSUE_TEMPLATE/`). On its branch,
    `<issue>-<type>-<slug>`, change the plugin in its folder and run its tests:
    `claude plugin test <plugin>`.
-2. Raise `version` in `<plugin>/.claude-plugin/plugin.json`: the last number
-   for a fix (0.6.4 → 0.6.5), the middle one for a feature (0.6.x → 0.7.0).
-   Claude Code only updates a plugin whose version changed.
+2. Raise `version` in `<plugin>/.claude-plugin/plugin.json`, as the issue's
+   type says: the middle number for a `type: feat` (0.6.x → 0.7.0), the last
+   one for any other (0.6.4 → 0.6.5); a fix that needs a new command or
+   trigger to work stays a fix. Claude Code only updates a plugin whose
+   version changed.
 3. Add a `## <plugin> <version>` section to `CHANGELOG.md`. If what the plugin
    does changed, update `<plugin>/README.md` too: only the plugin's folder is
    installed, so that is the README Claude Code shows for the installed plugin.
+   Its section in this README and in `README.ca.md` is a summary: it says
+   nothing false, and names every command the plugin runs and every place it
+   shows; when, how often and the edge cases stay in the plugin's README.
 4. Open a pull request that closes the issue (`Closes #<issue>`). The
    `plugin` workflow checks the Markdown (`node scripts/check-docs.mjs`: links
    and anchors, and the two READMEs in step), validates the marketplace and
