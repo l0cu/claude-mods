@@ -4,6 +4,19 @@ Versions of the plugins in this marketplace, each under `## <plugin>
 <version>`. Each release is tagged `<plugin>--v<version>` (`usage-v<version>`
 up to usage 0.6.4).
 
+## pr-status 0.3.0
+
+- Your other open and draft pull requests in the repository, after the
+  branch's: listed with `gh pr list --author @me --state open` at session
+  start, when the branch changes, every two minutes and after a `gh pr`
+  command, so one merged or closed on GitHub's website leaves within two
+  minutes. In the terminal's and the desktop's footer each goes as its icon
+  and number, its own link; in VS Code's band each has a row with its title.
+  With no pull request on the branch they show alone; at most five, then
+  `+N`. When `gh` cannot answer the list stays as it was; outside a git
+  repository it is empty. They are kept in a new value, `pr-status.others`;
+  the branch's pull request is kept as in 0.2.1.
+
 ## pr-status 0.2.1
 
 - A merged or closed pull request stays two seconds once its branch is left
