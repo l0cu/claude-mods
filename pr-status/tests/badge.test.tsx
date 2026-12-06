@@ -204,3 +204,107 @@ test('the footer counts columns: a wide letter or an emoji takes two, a combinin
   await $.tool.call({ tool: 'Bash', command: 'gh pr view' })
   expect(await shown()).toBe(` ${titles[2]}`)
 })
+
+// A session on branch `feature`, whose pull request #97 is open with its
+// title (none when `hasOwn` is false), and the user's other pull requests as
+// `gh pr list` lists them: open, or a draft when its number is odd.
+async function startWith($: Engine, on: On, others: number[], hasOwn = true) {
+  const clock = mock.clock(on)
+  const answer = (exitCode: number, stdout: string, stderr = '') => ({
+    value: { exitCode, stdout, stderr, isStdoutTruncated: false, isStderrTruncated: false },
+  })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('process.run', (_, e) => {
+    if (e.argv[0] === 'git') {
+      return answer(0, 'feature\n')
+    }
+
+    if (e.argv[2] === 'list') {
+      const listed = others.map(number => ({
+        headRefName: `branch-${number}`,
+        isDraft: number % 2 === 1,
+        number,
+        state: 'OPEN',
+        title: `pull request ${number}`,
+        url: `https://github.com/l0cu/claude-mods/pull/${number}`,
+      }))
+
+      return answer(0, JSON.stringify(listed))
+    }
+
+    return hasOwn
+      ? answer(0, JSON.stringify({ number: 97, url: PR, state: 'OPEN', isDraft: false, title: TITLE }))
+      : answer(1, '', 'no pull requests found for branch "feature"')
+  })
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  await clock.settle()
+}
+
+const pull = (number: number) => `https://github.com/l0cu/claude-mods/pull/${number}`
+
+// What a mounted site draws: where each link goes, what each icon says, and
+// each text with its colour.
+async function drawn($: Engine, site: Parameters<Engine['ui']['mount']>[0]) {
+  const ui = await $.ui.mount(site)
+  const links = (await ui.findAll({ type: 'Link' })).map(link => String(link.props.href))
+  const icons = (await ui.findAll({ type: 'Svg' })).map(icon => String(icon.props.alt))
+  const texts = (await ui.findAll({ type: 'Text' })).map(text => text.text)
+  const colors = (await ui.findAll({ type: 'Text' })).map(text => text.props.color)
+  await ui.unmount()
+
+  return { links, icons, texts, colors }
+}
+
+test('desktop: the branch\'s with its title, then the others with their icon and number', async ($, on) => {
+  await startWith($, on, [98, 99])
+
+  const footer = await drawn($, { ...FOOTER(['focus']), surface: 'desktop' })
+  expect(footer.links).toEqual([PR, pull(98), pull(99)])
+  expect(footer.icons).toEqual(['Pull request, open', 'Pull request, open', 'Pull request, draft'])
+  expect(footer.texts).toEqual(['·', '#97', ` ${TITLE}`, '#98', '#99'])
+})
+
+test('terminal: the others\' numbers in their state\'s colour, with no icon', async ($, on) => {
+  await startWith($, on, [98, 99])
+
+  const footer = await drawn($, { ...FOOTER([]), surface: 'terminal' })
+  expect(footer.icons).toEqual([])
+  expect(footer.links).toEqual([PR, pull(98), pull(99)])
+  expect(footer.texts).toEqual(['#97', ` ${TITLE}`, '#98', '#99'])
+  expect(footer.colors).toEqual(['#1f883d', undefined, '#1f883d', '#6e7781'])
+})
+
+test('VS Code: a row of the band for each pull request, each with its title', async ($, on) => {
+  await startWith($, on, [98, 99])
+
+  const band = await drawn($, { ...BAND, surface: 'vscode' })
+  expect(band.links).toEqual([PR, pull(98), pull(99)])
+  expect(band.icons).toEqual(['Pull request, open', 'Pull request, open', 'Pull request, draft'])
+  expect(band.texts).toEqual(['#97', ` ${TITLE}`, '#98', ' pull request 98', '#99', ' pull request 99'])
+})
+
+test('with no pull request on the branch, the others alone', async ($, on) => {
+  await startWith($, on, [98], false)
+
+  const footer = await drawn($, { ...FOOTER(['focus']), surface: 'desktop' })
+  expect(footer.links).toEqual([pull(98)])
+  expect(footer.texts).toEqual(['·', '#98'])
+
+  const band = await drawn($, { ...BAND, surface: 'vscode' })
+  expect(band.links).toEqual([pull(98)])
+  expect(band.texts).toEqual(['#98', ' pull request 98'])
+})
+
+test('at most five others, then +N for the rest', async ($, on) => {
+  await startWith($, on, [90, 91, 92, 93, 94, 95, 96, 98])
+
+  for (const [surface, site] of [
+    ['desktop', FOOTER([])],
+    ['terminal', FOOTER([])],
+    ['vscode', BAND],
+  ] as const) {
+    const shown = await drawn($, { ...site, surface })
+    expect(shown.links).toEqual([PR, pull(90), pull(91), pull(92), pull(93), pull(94)])
+    expect(shown.texts.at(-1)).toBe('+3')
+  }
+})

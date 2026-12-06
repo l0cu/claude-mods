@@ -397,37 +397,57 @@ const cut = (text: string, max: number) => {
 // What the icon says, for a reader that cannot see it.
 const iconAlt = (pr: PullRequest) => `${pr.host === 'github' ? 'Pull request' : 'Merge request'}, ${pr.state}`
 
+// At most this many of the user's other pull requests are drawn, then `+N`
+// for the rest, so the footer and the band do not grow without end.
+const OTHERS_MAX = 5
+
+const fewOthers = (others: PullRequest[]) => ({
+  drawn: others.slice(0, OTHERS_MAX),
+  more: Math.max(0, others.length - OTHERS_MAX),
+})
+
 export const register: Register = on => {
-  // VS Code raises no site in the prompt's footer: there the badge is a row of
-  // the band above the prompt.
+  // VS Code raises no site in the prompt's footer: there the badges are rows
+  // of the band above the prompt, the branch's first, each with its title.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const pr = await read($, prAtom)
+    const others = await read($, othersAtom)
 
-    if (e.surface !== 'vscode' || pr === null || e.props.hasSurvey) {
+    if (e.surface !== 'vscode' || (pr === null && others.length === 0) || e.props.hasSurvey) {
       return next(e)
     }
 
     const { Box, Link, Svg, Text } = $.ui.resolve(e)
+    const { drawn, more } = fewOthers(others)
+    const row = (one: PullRequest) => (
+      <Box flexDirection="row" alignItems="center" gap={1}>
+        <Svg source={iconSvg(one.state)} width={ICON_SIZE} height={ICON_SIZE} alt={iconAlt(one)} />
+        <Link href={one.url}>
+          <Text>{label(one)}</Text>
+          {one.title === null ? null : <Text wrap="truncate-end"> {one.title}</Text>}
+        </Link>
+      </Box>
+    )
 
     return (
-      <Box flexDirection="row" alignItems="center" gap={1}>
-        <Svg source={iconSvg(pr.state)} width={ICON_SIZE} height={ICON_SIZE} alt={iconAlt(pr)} />
-        <Link href={pr.url}>
-          <Text>{label(pr)}</Text>
-          {pr.title === null ? null : <Text wrap="truncate-end"> {pr.title}</Text>}
-        </Link>
+      <Box flexDirection="column">
+        {pr === null ? null : row(pr)}
+        {drawn.map(row)}
+        {more > 0 ? <Text dimColor>+{more}</Text> : null}
       </Box>
     )
   })
 
   // The terminal and the desktop: at the right of the prompt's footer, after
-  // the session's modes, which stay. The terminal draws no SVG: there the
+  // the session's modes, which stay; the branch's with its title, then the
+  // others with their number alone. The terminal draws no SVG: there the
   // number takes the state's colour.
   on('ui.render', { component: 'SessionMode' }, async ($, e, next) => {
     const pr = await read($, prAtom)
+    const others = await read($, othersAtom)
     const modes = await next(e)
 
-    if (pr === null) {
+    if (pr === null && others.length === 0) {
       return modes
     }
 
@@ -435,17 +455,31 @@ export const register: Register = on => {
     const { Box, Link, Text } = table
     const hasModes = e.props.modes.length > 0
     const Svg = e.surface === 'desktop' && 'Svg' in table ? table.Svg : null
-    const icon = Svg ? <Svg source={iconSvg(pr.state)} width={ICON_SIZE} height={ICON_SIZE} alt={iconAlt(pr)} /> : null
+    const icon = (one: PullRequest) =>
+      Svg ? <Svg source={iconSvg(one.state)} width={ICON_SIZE} height={ICON_SIZE} alt={iconAlt(one)} /> : null
+    const number = (one: PullRequest) => (
+      <Text color={e.surface === 'desktop' ? undefined : ICONS[one.state].color}>{label(one)}</Text>
+    )
+    const { drawn, more } = fewOthers(others)
 
     return (
       <Box flexDirection="row" alignItems="center" gap={1}>
         {modes}
         {hasModes ? <Text dimColor>·</Text> : null}
-        {icon}
-        <Link href={pr.url}>
-          <Text color={e.surface === 'desktop' ? undefined : ICONS[pr.state].color}>{label(pr)}</Text>
-          {pr.title === null ? null : <Text wrap="truncate-end"> {cut(pr.title, FOOTER_TITLE_MAX)}</Text>}
-        </Link>
+        {pr === null ? null : icon(pr)}
+        {pr === null ? null : (
+          <Link href={pr.url}>
+            {number(pr)}
+            {pr.title === null ? null : <Text wrap="truncate-end"> {cut(pr.title, FOOTER_TITLE_MAX)}</Text>}
+          </Link>
+        )}
+        {drawn.map(one => (
+          <Box flexDirection="row" alignItems="center" gap={1}>
+            {icon(one)}
+            <Link href={one.url}>{number(one)}</Link>
+          </Box>
+        ))}
+        {more > 0 ? <Text dimColor>+{more}</Text> : null}
       </Box>
     )
   })

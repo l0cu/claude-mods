@@ -17,12 +17,12 @@ VS Code hi ha una fila per pull request, amb el títol. Aprovat amb l'usuari: l'
 mostren 5 d'altres; si n'hi ha més, un `+N` al final, perquè el peu i la banda no creixin sense
 límit. La versió passa a 0.3.0.
 
-**Progrés** 1 / 3
+**Progrés** 2 / 3
 
 | | Tasca | Fitxers | Commit |
 |:-:|---|---|---|
-| ✅ | **T1** · Les dades: l'àtom `others` (`PullRequest[]`) al contracte; `ghList` amb `gh pr list --author @me`, sense la de la branca; es llegeix a `lookUp`, cada dos minuts i després d'una ordre `gh pr`; si `gh` falla, es queda; fora de git, buida. Proves: la llista en començar, sense la de la branca; una que es fusiona desapareix al refresc; `gh` que falla no la buida; un repositori de GitLab, sense llista | `index.d.ts`, `register.tsx`, `detect.test.tsx` | aquest |
-| ⬜ | **T2** · El dibuix: al peu, la de la branca amb el títol i les altres amb icona i número, cadascuna amb el seu enllaç; a VS Code, una fila per pull request amb el títol; sense la de la branca, només les altres; com a molt 5 i després `+N`. Proves al peu (Desktop i terminal) i a la banda | `register.tsx`, `badge.test.tsx` | |
+| ✅ | **T1** · Les dades: l'àtom `others` (`PullRequest[]`) al contracte; `ghList` amb `gh pr list --author @me`, sense la de la branca; es llegeix a `lookUp`, cada dos minuts i després d'una ordre `gh pr`; si `gh` falla, es queda; fora de git, buida. Proves: la llista en començar, sense la de la branca; una que es fusiona desapareix al refresc; `gh` que falla no la buida; un repositori de GitLab, sense llista | `index.d.ts`, `register.tsx`, `detect.test.tsx` | `3d34c0b` |
+| ✅ | **T2** · El dibuix: al peu, la de la branca amb el títol i les altres amb icona i número, cadascuna amb el seu enllaç; a VS Code, una fila per pull request amb el títol; sense la de la branca, només les altres; com a molt 5 i després `+N`. Proves al peu (Desktop i terminal) i a la banda | `register.tsx`, `badge.test.tsx` | aquest |
 | ⬜ | **T3** · La documentació (què mostra, on, què executa), la versió 0.3.0 amb la seva secció al CHANGELOG, la descripció de `marketplace.json`, i el cos de la issue sense el canvi de nom de l'àtom | [`pr-status/README.md`](../pr-status/README.md), [`README.md`](../README.md), [`README.ca.md`](../README.ca.md), `plugin.json`, `marketplace.json`, [`CHANGELOG.md`](../CHANGELOG.md) | |
 
 ✅ feta · 🔄 en curs · ⬜ per fer
