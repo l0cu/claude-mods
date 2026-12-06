@@ -22,13 +22,16 @@ translation of README.md and says the same.
    (`pr-status: …`, `Harness: …`), and its last lines are `Refs #<issue>` and then the
    `Co-Authored-By` trailer.
    - **Stop and say so** when something found on the way would change the approach or a task.
-     Never adjust a task quietly. A task the user adds or changes goes into the plan, and into
-     the issue's body (what changes and its acceptance criteria), before it is done.
+     Never adjust a task quietly. A task the user adds or changes goes into the plan before it
+     is done, and into the issue's body (what changes and its acceptance criteria) when it
+     changes what the pull request delivers.
    - **The issue's body says what the pull request delivers**, as a user of the plugin sees
-     it, the new version included. Behaviour found on the way that the body does not describe
-     goes into the plan's paragraph in the commit that makes it, and into the issue's body
-     before the pull request. Documentation, the CHANGELOG and install-prompt steps stay in the
-     plan alone.
+     it (what it shows and does, not its functions or files), the new version included. An
+     issue on the harness, CI or docs speaks for whoever works in this repository, and gives a
+     version only when a plugin's folder changes. Behaviour found on the way that the body does
+     not describe goes into the plan's paragraph in the commit that makes it, and into the
+     issue's body before the pull request. Documentation, the CHANGELOG and install-prompt
+     steps (even one that checks a new tool) stay in the plan alone.
    - **Stop and ask** at any doubt the plan does not settle. Never guess what the user wants.
 5. **A summary, then the pull request**, which says `Closes #<issue>`. Show the commits, what
    changed, what was found and what was not verified, and ask for an explicit ok. Only then push
@@ -67,7 +70,12 @@ translation of README.md and says the same.
   passes.
 - A change in a plugin's folder raises `version` in `<plugin>/.claude-plugin/plugin.json` and
   adds a `## <plugin> <version>` section to `CHANGELOG.md`; CI fails the pull request otherwise.
-  A new plugin is listed in `marketplace.json` and needs only its CHANGELOG section.
+  The issue's type sets the number: the middle one for a `type: feat`, the last one for any
+  other (a fix that needs a new command or trigger to work stays a fix). A new plugin is listed
+  in `marketplace.json` and needs only its CHANGELOG section.
+- **A plugin's section in `README.md` and `README.ca.md` is a summary**: it says nothing false,
+  and names every command the plugin runs and every place it shows. When, how often and the
+  edge cases go in the plugin's own `README.md`.
 - This repository commits as GitHub's noreply address (`user.email` in `.git/config`); never
   change it, nor the global git configuration. A commit Claude writes ends with its
   `Co-Authored-By` trailer.
