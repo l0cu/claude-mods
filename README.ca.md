@@ -325,8 +325,8 @@ seu enllaç: com a molt cinc, i després `+N`.
 
 - **Terminal i Claude Code Desktop:** a la dreta del peu del quadre de text,
   després dels modes de la sessió, amb el títol de la branca tallat a 40
-  columnes i els altres només amb el número. El terminal no dibuixa la icona:
-  el número pren el color de l'estat.
+  columnes i els altres amb la icona i el número, sense títol. El terminal no
+  dibuixa la icona: el número pren el color de l'estat.
 - **VS Code:** la banda a sobre del quadre de text, una fila per pull request
   amb el seu títol, perquè VS Code no dona als plugins cap lloc al peu del
   quadre de text.

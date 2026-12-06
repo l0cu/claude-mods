@@ -309,8 +309,8 @@ then `+N`.
 
 - **Terminal and Claude Code Desktop:** at the right of the prompt's footer,
   after the session's modes, the branch's title cut to 40 columns and the
-  others as their number alone. The terminal draws no icon: the number takes
-  the state's colour.
+  others as their icon and number alone, with no title. The terminal draws no
+  icon: the number takes the state's colour.
 - **VS Code:** the band above the prompt, a row for each pull request with its
   title, since VS Code gives plugins no place in the prompt's footer.
 
