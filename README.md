@@ -9,7 +9,7 @@ on its own: install any of them.
 | --- | --- | --- |
 | **[usage](#usage)** | A band above the prompt with your plan's usage: the 5-hour and weekly windows, and Fable's | `/plugin install usage@claude-mods` |
 | **[e2e-progress](#e2e-progress)** | A yellow band above the prompt with the progress of a Playwright run | `/plugin install e2e-progress@claude-mods` |
-| **[pr-status](#pr-status)** | The branch's pull or merge request, as its state's icon and a link to it | `/plugin install pr-status@claude-mods` |
+| **[pr-status](#pr-status)** | The branch's pull or merge request, as its state's icon and a link to it, and your other open pull requests after it | `/plugin install pr-status@claude-mods` |
 
 - [Quick start](#quick-start): add the marketplace, install, update
 - [usage](#usage): what it shows, what it reads and sends, install it from
@@ -303,13 +303,16 @@ the shell; do not edit anything under `~/.claude` by hand.
 The pull request (GitHub) or merge request (GitLab) of the session's branch,
 as GitHub's icon for its state (open, draft, merged, closed), its number
 (`#97`, `!12`) and its title, which link to it. A GitLab merge request shows
-its number alone.
+its number alone. After it, your other open and draft pull requests in the
+same repository on GitHub, each with its icon and its own link: at most five,
+then `+N`.
 
 - **Terminal and Claude Code Desktop:** at the right of the prompt's footer,
-  after the session's modes, the title cut to 40 columns. The terminal
-  draws no icon: the number takes the state's colour.
-- **VS Code:** a row of the band above the prompt, since VS Code gives plugins
-  no place in the prompt's footer.
+  after the session's modes, the branch's title cut to 40 columns and the
+  others as their icon and number alone, with no title. The terminal draws no
+  icon: the number takes the state's colour.
+- **VS Code:** the band above the prompt, a row for each pull request with its
+  title, since VS Code gives plugins no place in the prompt's footer.
 
 ### How it finds it
 
@@ -319,10 +322,12 @@ session start and whenever the branch changes. An open or draft pull request
 on GitHub is asked again every two minutes until it is merged or closed, and
 once merged or closed it stays two seconds after its branch is left.
 GitLab's merge requests keep the state they were made in: the plugin does not
-use `glab` to ask again.
+use `glab` to ask again. Your other pull requests are listed with
+`gh pr list --author @me --state open` at session start, when the branch
+changes, every two minutes and after a `gh pr` command.
 
-It runs only `git branch --show-current` and `gh pr view`, makes no network
-request of its own and writes no files. The details are in
+It runs only `git branch --show-current`, `gh pr view` and `gh pr list`,
+makes no network request of its own and writes no files. The details are in
 [pr-status/README.md](pr-status/README.md).
 
 ### Install pr-status from GitHub by asking Claude

@@ -41,23 +41,71 @@ const failed = (stderr: string): ProcessRunResult => ({ ...ok(''), exitCode: 1, 
 const TITLE = 'pr-status: the badge shows the title'
 const ghPr = (state: string, isDraft = false, number = 97, title = TITLE) =>
   ok(JSON.stringify({ number, url: `https://github.com/l0cu/claude-mods/pull/${number}`, state, isDraft, title }))
+// What `gh pr list --author @me --state open` answers: each pull request by
+// its number and branch, open unless it is a draft.
+const ghListed = (...prs: { number: number; branch: string; isDraft?: boolean }[]) =>
+  ok(
+    JSON.stringify(
+      prs.map(({ number, branch, isDraft = false }) => ({
+        headRefName: branch,
+        isDraft,
+        number,
+        state: 'OPEN',
+        title: `pull request ${number}`,
+        url: `https://github.com/l0cu/claude-mods/pull/${number}`,
+      })),
+    ),
+  )
+
+// The user's other pull requests the plugin last stored, each as its number,
+// state and branch, as the engine hears them written; undefined before any.
+function others(on: On) {
+  let list: string[] | undefined
+  on('state.set', { plugin: 'pr-status', key: 'others' }, (_, e, next) => {
+    list = e.value?.value?.map(pr => `#${pr.number} ${pr.state} ${pr.branch}`)
+    return next(e)
+  })
+
+  return () => list
+}
+
 const NO_PR = failed('no pull requests found for branch "main"')
 const NOT_GITHUB = failed('none of the git remotes configured for this repository point to a known GitHub host')
 
-// The world beneath the plugin: the folder's branch, what `gh pr view` answers
-// (for the branch, or for one pull request by its link), and the commands run.
-type World = { branch: string; forBranch: ProcessRunResult; forLink: ProcessRunResult; ran: string[][] }
+// The world beneath the plugin: the folder's branch (none outside a git
+// repository), what `gh pr view` answers (for the branch, or for one pull
+// request by its link), what `gh pr list` answers, and the commands run.
+type World = {
+  branch: string
+  isRepo: boolean
+  forBranch: ProcessRunResult
+  forLink: ProcessRunResult
+  list: ProcessRunResult
+  ran: string[][]
+}
 
 function world(on: On, initial: Partial<World> = {}): World {
-  const w: World = { branch: 'feature', forBranch: NO_PR, forLink: NO_PR, ran: [], ...initial }
+  const w: World = {
+    branch: 'feature',
+    isRepo: true,
+    forBranch: NO_PR,
+    forLink: NO_PR,
+    list: ok('[]'),
+    ran: [],
+    ...initial,
+  }
 
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('process.run', (_, e) => {
     w.ran.push([...e.argv])
-    const [cmd, sub, , target] = e.argv
+    const [cmd, sub, verb, target] = e.argv
 
     if (cmd === 'git' && sub === 'branch') {
-      return { value: ok(`${w.branch}\n`) }
+      return { value: w.isRepo ? ok(`${w.branch}\n`) : failed('fatal: not a git repository') }
+    }
+
+    if (cmd === 'gh' && verb === 'list') {
+      return { value: w.list }
     }
 
     if (cmd === 'gh') {
@@ -288,4 +336,96 @@ test('a pull request gh answers with no title, and a merge request, have none', 
   await $.tool.call({ tool: 'Bash', command: 'git push -u origin feature' })
   expect((await badge($))?.label).toBe('!12')
   expect(title()).toBeNull()
+})
+
+const LIST = ['gh', 'pr', 'list', '--author', '@me', '--state', 'open', '--json', 'number,url,state,isDraft,title,headRefName']
+const listAsks = (w: World) => w.ran.filter(argv => argv[2] === 'list').length
+
+test('at the start, the user\'s other pull requests are listed, without the branch\'s', async ($, on) => {
+  const clock = mock.clock(on)
+  const list = others(on)
+  const w = world(on, {
+    forBranch: ghPr('OPEN'),
+    list: ghListed({ number: 97, branch: 'feature' }, { number: 98, branch: 'other' }, { number: 99, branch: 'wip', isDraft: true }),
+  })
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  await clock.settle()
+
+  expect(w.ran).toContainEqual(LIST)
+  expect(list()).toEqual(['#98 open other', '#99 draft wip'])
+})
+
+test('one merged or closed on the website leaves the list at the next refresh', async ($, on) => {
+  const clock = mock.clock(on)
+  const list = others(on)
+  const w = world(on, { list: ghListed({ number: 98, branch: 'other' }, { number: 99, branch: 'wip' }) })
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  await clock.settle()
+  expect(list()).toEqual(['#98 open other', '#99 open wip'])
+
+  w.list = ghListed({ number: 99, branch: 'wip' })
+  await clock.advance(2 * 60_000)
+  expect(list()).toEqual(['#99 open wip'])
+})
+
+test('a gh that fails leaves the list as it was, but for the new branch\'s', async ($, on) => {
+  const clock = mock.clock(on)
+  const list = others(on)
+  const w = world(on, { list: ghListed({ number: 98, branch: 'other' }, { number: 99, branch: 'wip' }) })
+  shell(on, () => '')
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  await clock.settle()
+
+  w.list = failed('error connecting to api.github.com')
+  await clock.advance(2 * 60_000)
+  expect(list()).toEqual(['#98 open other', '#99 open wip'])
+
+  w.branch = 'other'
+  await $.tool.call({ tool: 'Bash', command: 'git switch other' })
+  expect(list()).toEqual(['#99 open wip'])
+})
+
+test('a gh pr command reads the list again', async ($, on) => {
+  const clock = mock.clock(on)
+  const list = others(on)
+  const w = world(on, { list: ghListed({ number: 98, branch: 'other' }) })
+  shell(on, () => '')
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  await clock.settle()
+
+  w.list = ghListed({ number: 98, branch: 'other' }, { number: 100, branch: 'next', isDraft: true })
+  await $.tool.call({ tool: 'Bash', command: 'git status' })
+  expect(list()).toEqual(['#98 open other'])
+
+  await $.tool.call({ tool: 'Bash', command: 'gh pr create --draft --head next --fill' })
+  expect(list()).toEqual(['#98 open other', '#100 draft next'])
+})
+
+test('a repository on GitLab lists none', async ($, on) => {
+  const clock = mock.clock(on)
+  const list = others(on)
+  const w = world(on, { forBranch: NOT_GITHUB, forLink: NOT_GITHUB, list: NOT_GITHUB })
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await clock.settle()
+
+  expect(listAsks(w)).toBe(1)
+  expect(list() ?? []).toEqual([])
+})
+
+test('outside a git repository the list empties, and gh is not asked for it', async ($, on) => {
+  const clock = mock.clock(on)
+  const list = others(on)
+  const w = world(on, { list: ghListed({ number: 98, branch: 'other' }) })
+  shell(on, () => '')
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  await clock.settle()
+  expect(list()).toEqual(['#98 open other'])
+
+  w.isRepo = false
+  await $.tool.call({ tool: 'PowerShell', command: 'Set-Location ..' })
+  expect(list()).toEqual([])
+
+  const asked = listAsks(w)
+  await clock.advance(2 * 60_000)
+  expect(listAsks(w)).toBe(asked)
 })

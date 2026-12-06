@@ -8,9 +8,14 @@ import type { PullRequest, PullRequestState } from '../types'
 const prAtom = atom({ plugin: 'pr-status', key: 'pr' } as const, null, {
   shape: 'pr-2',
 })
+const othersAtom = atom({ plugin: 'pr-status', key: 'others' } as const, [], {
+  shape: 'others-1',
+})
 
 // An open or draft pull request on GitHub is asked again this often, so the
-// badge turns merged or closed when that happens on the website.
+// badge turns merged or closed when that happens on the website; the list of
+// the user's other pull requests is read again as often, so one merged or
+// closed on the website leaves it.
 const REFRESH_MS = 2 * 60_000
 const GH_TIMEOUT_MS = 10_000
 const GIT_TIMEOUT_MS = 5_000
@@ -55,6 +60,27 @@ function lastLink(text: string): Link | null {
 
 type GhPr = { number: number; url: string; state: PullRequestState; title: string | null }
 
+// One pull request as gh's JSON gives it; undefined when it lacks its number
+// or link.
+function fromGh(json: unknown): GhPr | undefined {
+  if (json === null || typeof json !== 'object') {
+    return undefined
+  }
+
+  const pr = json as { number?: unknown; url?: unknown; state?: unknown; isDraft?: unknown; title?: unknown }
+
+  if (typeof pr.number !== 'number' || typeof pr.url !== 'string') {
+    return undefined
+  }
+
+  const state: PullRequestState =
+    pr.state === 'MERGED' ? 'merged' : pr.state === 'CLOSED' ? 'closed' : pr.isDraft === true ? 'draft' : 'open'
+
+  const title = typeof pr.title === 'string' && pr.title.trim() !== '' ? pr.title.trim() : null
+
+  return { number: pr.number, url: pr.url, state, title }
+}
+
 // `gh pr view`, for the folder's branch or for one pull request. null: gh
 // answered that the branch has none. undefined: gh could not tell (not
 // installed, signed out, offline, or a folder whose remote is not GitHub's).
@@ -73,24 +99,52 @@ async function ghView($: EngineInterface, target?: string): Promise<GhPr | null 
   }
 
   try {
-    const pr = JSON.parse(ran.stdout) as {
-      number?: unknown
-      url?: unknown
-      state?: unknown
-      isDraft?: unknown
-      title?: unknown
-    }
+    return fromGh(JSON.parse(ran.stdout))
+  } catch {
+    return undefined
+  }
+}
 
-    if (typeof pr.number !== 'number' || typeof pr.url !== 'string') {
+// `gh pr list` of the user's open and draft pull requests in the folder's
+// repository, each with its branch. undefined: gh could not tell, as for
+// `ghView`.
+async function ghList($: EngineInterface): Promise<PullRequest[] | undefined> {
+  const argv = [
+    'gh',
+    'pr',
+    'list',
+    '--author',
+    '@me',
+    '--state',
+    'open',
+    '--json',
+    'number,url,state,isDraft,title,headRefName',
+  ]
+  let ran
+
+  try {
+    ran = await $.process.run(argv, { timeoutMs: GH_TIMEOUT_MS })
+  } catch {
+    return undefined
+  }
+
+  if (ran.exitCode !== 0) {
+    return undefined
+  }
+
+  try {
+    const listed: unknown = JSON.parse(ran.stdout)
+
+    if (!Array.isArray(listed)) {
       return undefined
     }
 
-    const state: PullRequestState =
-      pr.state === 'MERGED' ? 'merged' : pr.state === 'CLOSED' ? 'closed' : pr.isDraft === true ? 'draft' : 'open'
+    return listed.flatMap((json: unknown) => {
+      const pr = fromGh(json)
+      const head = (json as { headRefName?: unknown } | null)?.headRefName
 
-    const title = typeof pr.title === 'string' && pr.title.trim() !== '' ? pr.title.trim() : null
-
-    return { number: pr.number, url: pr.url, state, title }
+      return pr ? [{ host: 'github' as const, ...pr, branch: typeof head === 'string' ? head : null }] : []
+    })
   } catch {
     return undefined
   }
@@ -147,26 +201,60 @@ async function showFor($: EngineInterface, now: string | null | undefined, pr: P
   })
 }
 
-// The pull request of the folder's branch, as gh knows it. A merge request
-// (or a pull request gh cannot see) stays while its branch is the same.
-async function lookUp($: EngineInterface) {
-  const now = await branchOf($)
-  branch = now
-
-  if (now === undefined || now === null) {
-    await showFor($, now, null)
+// The user's other pull requests: those gh lists, or, where gh could not
+// tell, those listed before; never the one of the folder's branch `now`, nor
+// the one the badge shows. Outside a git repository, none.
+async function keepOthers($: EngineInterface, now: string | null | undefined, listed: PullRequest[] | undefined) {
+  if (now === undefined) {
+    await update($, othersAtom, () => [])
 
     return
   }
 
-  const found = await ghView($)
+  const shown = await read($, prAtom)
+  const isShown = (pr: PullRequest) =>
+    (now !== null && pr.branch === now) || (shown?.host === 'github' && shown.number === pr.number)
 
-  if (found) {
-    await showFor($, now, { host: 'github', ...found, branch: now })
-  } else {
-    const shown = await read($, prAtom)
-    await showFor($, now, found === undefined && shown?.branch === now ? shown : null)
+  await update($, othersAtom, kept => (listed ?? kept).filter(pr => !isShown(pr)))
+}
+
+// The list read again for the branch last worked out; outside a git
+// repository gh is not asked.
+async function readOthers($: EngineInterface) {
+  const now = branch
+  await keepOthers($, now, now === undefined ? undefined : await ghList($))
+}
+
+// The pull request of the folder's branch, as gh knows it, and the user's
+// others, asked at the same time. A merge request (or a pull request gh
+// cannot see) stays while its branch is the same.
+async function lookUp($: EngineInterface) {
+  const now = await branchOf($)
+  branch = now
+
+  if (now === undefined) {
+    await showFor($, now, null)
+    await keepOthers($, now, undefined)
+
+    return
   }
+
+  const listing = ghList($)
+
+  if (now === null) {
+    await showFor($, now, null)
+  } else {
+    const found = await ghView($)
+
+    if (found) {
+      await showFor($, now, { host: 'github', ...found, branch: now })
+    } else {
+      const shown = await read($, prAtom)
+      await showFor($, now, found === undefined && shown?.branch === now ? shown : null)
+    }
+  }
+
+  await keepOthers($, now, await listing)
 }
 
 // The state and title of the pull request shown, asked again; GitLab's stay
@@ -193,15 +281,18 @@ async function refreshIfLive($: EngineInterface) {
 
 // What a finished Bash or PowerShell command changes: a link in its output
 // is the pull or merge request it made; otherwise the branch, or the state of
-// the pull request shown, may have moved.
+// the pull request shown, may have moved. After a `gh pr` command the list of
+// the user's other pull requests is read again too.
 async function follow($: EngineInterface, command: string, output: string) {
   const link = CREATES.test(command) ? lastLink(output) : null
 
   if (link) {
     branch = await branchOf($)
+    const listing = CHANGES_PR.test(command) ? readOthers($) : null
     const found = link.host === 'github' ? await ghView($, link.url) : undefined
     const state: PullRequestState = found?.state ?? (/--draft\b/.test(command) ? 'draft' : 'open')
     await show($, { ...link, state, title: found?.title ?? null, branch: branch ?? null })
+    await listing
 
     return
   }
@@ -213,7 +304,7 @@ async function follow($: EngineInterface, command: string, output: string) {
   if ((await branchOf($)) !== branch) {
     await lookUp($)
   } else if (CHANGES_PR.test(command)) {
-    await refresh($)
+    await Promise.all([refresh($), readOthers($)])
   }
 }
 
@@ -306,37 +397,57 @@ const cut = (text: string, max: number) => {
 // What the icon says, for a reader that cannot see it.
 const iconAlt = (pr: PullRequest) => `${pr.host === 'github' ? 'Pull request' : 'Merge request'}, ${pr.state}`
 
+// At most this many of the user's other pull requests are drawn, then `+N`
+// for the rest, so the footer and the band do not grow without end.
+const OTHERS_MAX = 5
+
+const fewOthers = (others: PullRequest[]) => ({
+  drawn: others.slice(0, OTHERS_MAX),
+  more: Math.max(0, others.length - OTHERS_MAX),
+})
+
 export const register: Register = on => {
-  // VS Code raises no site in the prompt's footer: there the badge is a row of
-  // the band above the prompt.
+  // VS Code raises no site in the prompt's footer: there the badges are rows
+  // of the band above the prompt, the branch's first, each with its title.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const pr = await read($, prAtom)
+    const others = await read($, othersAtom)
 
-    if (e.surface !== 'vscode' || pr === null || e.props.hasSurvey) {
+    if (e.surface !== 'vscode' || (pr === null && others.length === 0) || e.props.hasSurvey) {
       return next(e)
     }
 
     const { Box, Link, Svg, Text } = $.ui.resolve(e)
+    const { drawn, more } = fewOthers(others)
+    const row = (one: PullRequest) => (
+      <Box flexDirection="row" alignItems="center" gap={1}>
+        <Svg source={iconSvg(one.state)} width={ICON_SIZE} height={ICON_SIZE} alt={iconAlt(one)} />
+        <Link href={one.url}>
+          <Text>{label(one)}</Text>
+          {one.title === null ? null : <Text wrap="truncate-end"> {one.title}</Text>}
+        </Link>
+      </Box>
+    )
 
     return (
-      <Box flexDirection="row" alignItems="center" gap={1}>
-        <Svg source={iconSvg(pr.state)} width={ICON_SIZE} height={ICON_SIZE} alt={iconAlt(pr)} />
-        <Link href={pr.url}>
-          <Text>{label(pr)}</Text>
-          {pr.title === null ? null : <Text wrap="truncate-end"> {pr.title}</Text>}
-        </Link>
+      <Box flexDirection="column">
+        {pr === null ? null : row(pr)}
+        {drawn.map(row)}
+        {more > 0 ? <Text dimColor>+{more}</Text> : null}
       </Box>
     )
   })
 
   // The terminal and the desktop: at the right of the prompt's footer, after
-  // the session's modes, which stay. The terminal draws no SVG: there the
+  // the session's modes, which stay; the branch's with its title, then the
+  // others with their number alone. The terminal draws no SVG: there the
   // number takes the state's colour.
   on('ui.render', { component: 'SessionMode' }, async ($, e, next) => {
     const pr = await read($, prAtom)
+    const others = await read($, othersAtom)
     const modes = await next(e)
 
-    if (pr === null) {
+    if (pr === null && others.length === 0) {
       return modes
     }
 
@@ -344,17 +455,31 @@ export const register: Register = on => {
     const { Box, Link, Text } = table
     const hasModes = e.props.modes.length > 0
     const Svg = e.surface === 'desktop' && 'Svg' in table ? table.Svg : null
-    const icon = Svg ? <Svg source={iconSvg(pr.state)} width={ICON_SIZE} height={ICON_SIZE} alt={iconAlt(pr)} /> : null
+    const icon = (one: PullRequest) =>
+      Svg ? <Svg source={iconSvg(one.state)} width={ICON_SIZE} height={ICON_SIZE} alt={iconAlt(one)} /> : null
+    const number = (one: PullRequest) => (
+      <Text color={e.surface === 'desktop' ? undefined : ICONS[one.state].color}>{label(one)}</Text>
+    )
+    const { drawn, more } = fewOthers(others)
 
     return (
       <Box flexDirection="row" alignItems="center" gap={1}>
         {modes}
         {hasModes ? <Text dimColor>·</Text> : null}
-        {icon}
-        <Link href={pr.url}>
-          <Text color={e.surface === 'desktop' ? undefined : ICONS[pr.state].color}>{label(pr)}</Text>
-          {pr.title === null ? null : <Text wrap="truncate-end"> {cut(pr.title, FOOTER_TITLE_MAX)}</Text>}
-        </Link>
+        {pr === null ? null : icon(pr)}
+        {pr === null ? null : (
+          <Link href={pr.url}>
+            {number(pr)}
+            {pr.title === null ? null : <Text wrap="truncate-end"> {cut(pr.title, FOOTER_TITLE_MAX)}</Text>}
+          </Link>
+        )}
+        {drawn.map(one => (
+          <Box flexDirection="row" alignItems="center" gap={1}>
+            {icon(one)}
+            <Link href={one.url}>{number(one)}</Link>
+          </Box>
+        ))}
+        {more > 0 ? <Text dimColor>+{more}</Text> : null}
       </Box>
     )
   })
@@ -369,6 +494,7 @@ export const register: Register = on => {
     })
     $.clock.every(REFRESH_MS, () => {
       void refreshIfLive($).catch(() => {})
+      void readOthers($).catch(() => {})
     })
 
     return started
