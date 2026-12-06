@@ -89,6 +89,21 @@ const glabMr = (state: string, draft = false, iid = 12, title = MR_TITLE) =>
 const NO_MR = failed('no open merge request available for "feature"')
 // The shell's answer where glab is not installed.
 const NO_GLAB = failed('glab: command not found')
+// What `glab mr list --author @me -F json` answers: each merge request by its
+// number and branch, open unless it is a draft.
+const glabListed = (...mrs: { iid: number; branch: string; draft?: boolean }[]) =>
+  ok(
+    JSON.stringify(
+      mrs.map(({ iid, branch, draft = false }) => ({
+        iid,
+        state: 'opened',
+        draft,
+        title: `merge request ${iid}`,
+        source_branch: branch,
+        web_url: `https://gitlab.com/group/sub.group/repo/-/merge_requests/${iid}`,
+      })),
+    ),
+  )
 
 // The world beneath the plugin: the folder's branch (none outside a git
 // repository), what `gh pr view` answers (for the branch, or for one pull
@@ -102,6 +117,7 @@ type World = {
   list: ProcessRunResult
   mrForBranch: ProcessRunResult
   mrForLink: ProcessRunResult
+  mrList: ProcessRunResult
   ran: string[][]
 }
 
@@ -114,6 +130,7 @@ function world(on: On, initial: Partial<World> = {}): World {
     list: ok('[]'),
     mrForBranch: NO_GLAB,
     mrForLink: NO_GLAB,
+    mrList: NO_GLAB,
     ran: [],
     ...initial,
   }
@@ -133,6 +150,10 @@ function world(on: On, initial: Partial<World> = {}): World {
 
     if (cmd === 'gh') {
       return { value: target?.startsWith('https://') ? w.forLink : w.forBranch }
+    }
+
+    if (cmd === 'glab' && sub === 'mr' && verb === 'list') {
+      return { value: w.mrList }
     }
 
     if (cmd === 'glab' && sub === 'mr' && verb === 'view') {
@@ -366,7 +387,7 @@ test('a pull request gh answers with no title, and a merge request, have none', 
 })
 
 const LIST = ['gh', 'pr', 'list', '--author', '@me', '--state', 'open', '--json', 'number,url,state,isDraft,title,headRefName']
-const listAsks = (w: World) => w.ran.filter(argv => argv[2] === 'list').length
+const listAsks = (w: World) => w.ran.filter(argv => argv[0] === 'gh' && argv[2] === 'list').length
 
 test('at the start, the user\'s other pull requests are listed, without the branch\'s', async ($, on) => {
   const clock = mock.clock(on)
@@ -428,7 +449,7 @@ test('a gh pr command reads the list again', async ($, on) => {
   expect(list()).toEqual(['#98 open other', '#100 draft next'])
 })
 
-test('a repository on GitLab lists none', async ($, on) => {
+test('a repository on GitLab, with no glab, lists none', async ($, on) => {
   const clock = mock.clock(on)
   const list = others(on)
   const w = world(on, { forBranch: NOT_GITHUB, forLink: NOT_GITHUB, list: NOT_GITHUB })
@@ -555,4 +576,53 @@ test('a GitLab branch with no merge request shows none, and so does one left for
   w.mrForBranch = failed('no open merge request available for "main"')
   await $.tool.call({ tool: 'Bash', command: 'git switch main' })
   expect(await badge($)).toBeNull()
+})
+
+const MR_LIST = ['glab', 'mr', 'list', '--author', '@me', '-F', 'json']
+
+test('in a GitLab project, the list is read with glab, without the branch\'s', async ($, on) => {
+  const clock = mock.clock(on)
+  const list = others(on)
+  const w = world(on, {
+    forBranch: NOT_GITHUB,
+    list: NOT_GITHUB,
+    mrForBranch: glabMr('opened'),
+    mrList: glabListed({ iid: 12, branch: 'feature' }, { iid: 13, branch: 'other' }, { iid: 14, branch: 'wip', draft: true }),
+  })
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await clock.settle()
+
+  expect(w.ran).toContainEqual(MR_LIST)
+  expect(list()).toEqual(['#13 open other', '#14 draft wip'])
+})
+
+test('a merge request merged on GitLab leaves the list at the next refresh; glab failing keeps it', async ($, on) => {
+  const clock = mock.clock(on)
+  const list = others(on)
+  const w = world(on, {
+    forBranch: NOT_GITHUB,
+    list: NOT_GITHUB,
+    mrList: glabListed({ iid: 13, branch: 'other' }, { iid: 14, branch: 'wip' }),
+  })
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await clock.settle()
+  expect(list()).toEqual(['#13 open other', '#14 open wip'])
+
+  w.mrList = glabListed({ iid: 14, branch: 'wip' })
+  await clock.advance(2 * 60_000)
+  expect(list()).toEqual(['#14 open wip'])
+
+  w.mrList = failed('dial tcp: lookup gitlab.com: no such host')
+  await clock.advance(2 * 60_000)
+  expect(list()).toEqual(['#14 open wip'])
+})
+
+test('on GitHub, glab is not asked for the list', async ($, on) => {
+  const clock = mock.clock(on)
+  const w = world(on, { mrList: glabListed({ iid: 13, branch: 'other' }) })
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  await clock.settle()
+  await clock.advance(2 * 60_000)
+
+  expect(w.ran).not.toContainEqual(MR_LIST)
 })

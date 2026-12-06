@@ -21,14 +21,15 @@ Comprovat el 2026-12-06 amb `glab` 1.135.0 al portàtil, en projectes de gitlab.
   host`; fora de git, amb `not a git repository`.
 
 L'estat `locked` (una MR mentre GitLab la fusiona) es mostra com a oberta. La versió passa a
-0.4.0.
+0.4.0. Trobat a la T1: com que ara una MR pot passar a fusionada o tancada, també es queda dos
+segons quan es deixa la seva branca, com una pull request de GitHub.
 
-**Progrés** 1 / 3
+**Progrés** 2 / 3
 
 | | Tasca | Fitxers | Commit |
 |:-:|---|---|---|
-| ✅ | **T1** · La MR de la branca: `glabView` (`glab mr view <branca o enllaç> -F json`), amb l'estat (`opened` → obert o esborrany, `merged`, `closed`, `locked` → obert) i el títol; s'hi pregunta quan `gh` no pot respondre, a `lookUp`, en refrescar i per a l'enllaç que escriu una ordre; una MR oberta també es refresca cada dos minuts, i `glab mr` torna a llegir com `gh pr`. Proves: la MR de la branca en començar, amb el títol; una que es fusiona canvia al refresc; `glab mr merge` la llegeix de seguida; `git push` amb l'enllaç de la MR la llegeix amb glab; sense `glab`, com ara | `register.tsx`, `detect.test.tsx` | aquest |
-| ⬜ | **T2** · La llista: `glabList` (`glab mr list --author @me -F json`) quan `gh` no pot llistar, amb la branca de cada MR (`source_branch`), sense la de la branca de la sessió. Proves: la llista en un projecte de GitLab, sense la de la branca; una que es fusiona desapareix al refresc; sense `glab`, es queda; al peu i a la banda, les MR amb `!número` i la seva icona | `register.tsx`, `detect.test.tsx`, `badge.test.tsx` | |
+| ✅ | **T1** · La MR de la branca: `glabView` (`glab mr view <branca o enllaç> -F json`), amb l'estat (`opened` → obert o esborrany, `merged`, `closed`, `locked` → obert) i el títol; s'hi pregunta quan `gh` no pot respondre, a `lookUp`, en refrescar i per a l'enllaç que escriu una ordre; una MR oberta també es refresca cada dos minuts, i `glab mr` torna a llegir com `gh pr`. Proves: la MR de la branca en començar, amb el títol; una que es fusiona canvia al refresc; `glab mr merge` la llegeix de seguida; `git push` amb l'enllaç de la MR la llegeix amb glab; sense `glab`, com ara | `register.tsx`, `detect.test.tsx` | `4ba0022` |
+| ✅ | **T2** · La llista: `glabList` (`glab mr list --author @me -F json`) quan `gh` no pot llistar, amb la branca de cada MR (`source_branch`), sense la de la branca de la sessió. Proves: la llista en un projecte de GitLab, sense la de la branca; una que es fusiona desapareix al refresc; sense `glab`, es queda; al peu i a la banda, les MR amb `!número` i la seva icona | `register.tsx`, `detect.test.tsx`, `badge.test.tsx` | aquest |
 | ⬜ | **T3** · La documentació (què llegeix de GitLab, que cal `glab` amb la sessió iniciada o un `GITLAB_TOKEN`, què executa), el pas del prompt d'instal·lació que comprova `gh` també comprova `glab`, la versió 0.4.0 amb la seva secció al CHANGELOG, i la descripció de `marketplace.json` | [`pr-status/README.md`](../pr-status/README.md), [`README.md`](../README.md), [`README.ca.md`](../README.ca.md), `plugin.json`, `marketplace.json`, [`CHANGELOG.md`](../CHANGELOG.md) | |
 
 ✅ feta · 🔄 en curs · ⬜ per fer

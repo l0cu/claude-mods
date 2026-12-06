@@ -173,21 +173,16 @@ async function viewBranch($: EngineInterface, now: string): Promise<Found | null
 // One pull or merge request asked again by its link, of the tool of its host.
 const viewLink = ($: EngineInterface, pr: Link) => (pr.host === 'github' ? ghView($, pr.url) : glabView($, pr.url))
 
-// `gh pr list` of the user's open and draft pull requests in the folder's
-// repository, each with its branch. undefined: gh could not tell, as for
+// A list gh or glab prints as JSON, each item read with `toPr` and its branch
+// taken from the field `head`. undefined: the tool could not tell, as for
 // `ghView`.
-async function ghList($: EngineInterface): Promise<PullRequest[] | undefined> {
-  const argv = [
-    'gh',
-    'pr',
-    'list',
-    '--author',
-    '@me',
-    '--state',
-    'open',
-    '--json',
-    'number,url,state,isDraft,title,headRefName',
-  ]
+async function listOf(
+  $: EngineInterface,
+  argv: string[],
+  host: PullRequest['host'],
+  toPr: (json: unknown) => GhPr | undefined,
+  head: string,
+): Promise<PullRequest[] | undefined> {
   let ran
 
   try {
@@ -208,15 +203,36 @@ async function ghList($: EngineInterface): Promise<PullRequest[] | undefined> {
     }
 
     return listed.flatMap((json: unknown) => {
-      const pr = fromGh(json)
-      const head = (json as { headRefName?: unknown } | null)?.headRefName
+      const pr = toPr(json)
+      const branch = (json as Record<string, unknown> | null)?.[head]
 
-      return pr ? [{ host: 'github' as const, ...pr, branch: typeof head === 'string' ? head : null }] : []
+      return pr ? [{ host, ...pr, branch: typeof branch === 'string' ? branch : null }] : []
     })
   } catch {
     return undefined
   }
 }
+
+// `gh pr list` of the user's open and draft pull requests in the folder's
+// repository, each with its branch.
+const ghList = ($: EngineInterface) =>
+  listOf(
+    $,
+    ['gh', 'pr', 'list', '--author', '@me', '--state', 'open', '--json', 'number,url,state,isDraft,title,headRefName'],
+    'github',
+    fromGh,
+    'headRefName',
+  )
+
+// `glab mr list` of the user's open and draft merge requests in the folder's
+// project (glab lists only open ones unless asked for more), each with its
+// branch.
+const glabList = ($: EngineInterface) =>
+  listOf($, ['glab', 'mr', 'list', '--author', '@me', '-F', 'json'], 'gitlab', fromGlab, 'source_branch')
+
+// The user's other pull or merge requests: gh is asked first, and glab only
+// where gh could not tell. undefined: neither could tell.
+const listOthers = async ($: EngineInterface) => (await ghList($)) ?? (await glabList($))
 
 // The folder's branch: null on a detached HEAD, undefined outside a git
 // repository or where git did not answer.
@@ -267,9 +283,9 @@ async function showFor($: EngineInterface, now: string | null | undefined, pr: P
   })
 }
 
-// The user's other pull requests: those gh lists, or, where gh could not
-// tell, those listed before; never the one of the folder's branch `now`, nor
-// the one the badge shows. Outside a git repository, none.
+// The user's other pull or merge requests: those gh or glab lists, or, where
+// neither could tell, those listed before; never the one of the folder's
+// branch `now`, nor the one the badge shows. Outside a git repository, none.
 async function keepOthers($: EngineInterface, now: string | null | undefined, listed: PullRequest[] | undefined) {
   if (now === undefined) {
     await update($, othersAtom, () => [])
@@ -279,16 +295,16 @@ async function keepOthers($: EngineInterface, now: string | null | undefined, li
 
   const shown = await read($, prAtom)
   const isShown = (pr: PullRequest) =>
-    (now !== null && pr.branch === now) || (shown?.host === 'github' && shown.number === pr.number)
+    (now !== null && pr.branch === now) || (shown?.host === pr.host && shown.number === pr.number)
 
   await update($, othersAtom, kept => (listed ?? kept).filter(pr => !isShown(pr)))
 }
 
 // The list read again for the branch last worked out; outside a git
-// repository gh is not asked.
+// repository neither gh nor glab is asked.
 async function readOthers($: EngineInterface) {
   const now = branch
-  await keepOthers($, now, now === undefined ? undefined : await ghList($))
+  await keepOthers($, now, now === undefined ? undefined : await listOthers($))
 }
 
 // The pull or merge request of the folder's branch, as gh or glab knows it,
@@ -306,7 +322,7 @@ async function lookUp($: EngineInterface) {
     return
   }
 
-  const listing = ghList($)
+  const listing = listOthers($)
 
   if (now === null) {
     await showFor($, now, null)
