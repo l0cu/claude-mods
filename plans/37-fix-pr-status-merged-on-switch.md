@@ -15,12 +15,12 @@ es veia com un canvi de branca fins a la següent ordre de `git` o `gh`. Ara, de
 altra ordre, es mira la branca en segon pla (`git branch --show-current`), sense fer esperar
 l'ordre, i si ha canviat es busca la seva com ara. La versió passa a 0.4.1.
 
-**Progrés** 1 / 3
+**Progrés** 2 / 3
 
 | | Tasca | Fitxers | Commit |
 |:-:|---|---|---|
-| ✅ | **T1** · A `lookUp`, quan la branca canvia i el badge és d'una altra branca i obert o en esborrany (i no n'hi ha cap esperant), se'n pregunta l'estat pel seu enllaç alhora que la de la branca nova; fusionat o tancat, es mostra així i `showFor` el deixa dos segons. Proves: fusionada a GitHub i després `git switch main`, es veu fusionada dos segons i després cap; tancada, igual; encara oberta, se substitueix de seguida; `gh` que no respon, de seguida; una MR de GitLab fusionada, igual | `register.tsx`, `detect.test.tsx` | aquest |
-| ⬜ | **T2** · Després d'una ordre que no és de `git`, `gh`, `glab` ni de canvi de carpeta, es mira la branca en segon pla, sense fer esperar l'ordre; si ha canviat, `lookUp`. Proves: `node scripts/post-merge.mjs` que canvia a `main` mostra la fusionada dos segons i després cap; una ordre que no canvia la branca només pregunta la branca, després de l'ordre | `register.tsx`, `detect.test.tsx` | |
+| ✅ | **T1** · A `lookUp`, quan la branca canvia i el badge és d'una altra branca i obert o en esborrany (i no n'hi ha cap esperant), se'n pregunta l'estat pel seu enllaç alhora que la de la branca nova; fusionat o tancat, es mostra així i `showFor` el deixa dos segons. Proves: fusionada a GitHub i després `git switch main`, es veu fusionada dos segons i després cap; tancada, igual; encara oberta, se substitueix de seguida; `gh` que no respon, de seguida; una MR de GitLab fusionada, igual | `register.tsx`, `detect.test.tsx` | `d730faf` |
+| ✅ | **T2** · Després d'una ordre que no és de `git`, `gh`, `glab` ni de canvi de carpeta, es mira la branca en segon pla, sense fer esperar l'ordre; si ha canviat, `lookUp`. Proves: `node scripts/post-merge.mjs` que canvia a `main` mostra la fusionada dos segons i després cap; una ordre que no canvia la branca només pregunta la branca, després de l'ordre | `register.tsx`, `detect.test.tsx` | aquest |
 | ⬜ | **T3** · La documentació ("Leaving its branch" diu que se'n pregunta l'estat, i quan es mira la branca), la versió 0.4.1 amb la seva secció al CHANGELOG | [`pr-status/README.md`](../pr-status/README.md), `plugin.json`, [`CHANGELOG.md`](../CHANGELOG.md) | |
 
 ✅ feta · 🔄 en curs · ⬜ per fer

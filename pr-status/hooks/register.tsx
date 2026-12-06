@@ -380,6 +380,19 @@ async function refreshIfLive($: EngineInterface) {
   }
 }
 
+// The branch looked at again once a command that names no git, gh, glab or
+// folder change has finished (a script may switch it: `node post-merge.mjs`),
+// on the clock, so the command does not wait for it.
+function lookLater($: EngineInterface) {
+  $.clock.after(0, () => {
+    void (async () => {
+      if ((await branchOf($)) !== branch) {
+        await lookUp($)
+      }
+    })().catch(() => {})
+  })
+}
+
 // What a finished Bash or PowerShell command changes: a link in its output
 // is the pull or merge request it made; otherwise the branch, or the state of
 // the pull or merge request shown, may have moved. After a `gh pr` or
@@ -399,6 +412,8 @@ async function follow($: EngineInterface, command: string, output: string) {
   }
 
   if (!MAY_MOVE.test(command)) {
+    lookLater($)
+
     return
   }
 
