@@ -636,3 +636,67 @@ test('a branch named with digits alone does not take the merge request of that n
 
   expect(await badge($)).toBeNull()
 })
+
+// A watcher outside the plugin (a node script) sees the merge, and the branch
+// is left before the two-minute refresh: the badge still says open.
+for (const ended of ['MERGED', 'CLOSED'] as const) {
+  test(`a pull request ${ended.toLowerCase()} on GitHub while its badge said open stays two seconds once its branch is left`, async ($, on) => {
+    const clock = mock.clock(on)
+    const w = world(on, { forBranch: ghPr('OPEN'), forLink: ghPr('OPEN') })
+    shell(on, () => '')
+    await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+    await clock.settle()
+
+    w.forLink = ghPr(ended)
+    await clock.advance(60_000)
+    expect((await badge($))?.alt).toBe('Pull request, open')
+
+    w.branch = 'main'
+    w.forBranch = NO_PR
+    await $.tool.call({ tool: 'Bash', command: 'git switch main' })
+    expect(await badge($)).toMatchObject({ alt: `Pull request, ${ended.toLowerCase()}`, label: '#97' })
+
+    await clock.advance(1_999)
+    expect((await badge($))?.label).toBe('#97')
+
+    await clock.advance(1)
+    expect(await badge($)).toBeNull()
+  })
+}
+
+test('a pull request still open, or one gh cannot answer for, gives way at once', async ($, on) => {
+  const clock = mock.clock(on)
+  const w = world(on, { forBranch: ghPr('OPEN'), forLink: ghPr('OPEN') })
+  shell(on, () => '')
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  await clock.settle()
+
+  w.branch = 'other'
+  w.forBranch = ghPr('OPEN', false, 90)
+  await $.tool.call({ tool: 'Bash', command: 'git checkout other' })
+  expect(w.ran).toContainEqual(['gh', 'pr', 'view', PR, '--json', 'number,url,state,isDraft,title'])
+  expect((await badge($))?.label).toBe('#90')
+
+  w.branch = 'main'
+  w.forBranch = NO_PR
+  w.forLink = failed('error connecting to api.github.com')
+  await $.tool.call({ tool: 'Bash', command: 'git switch main' })
+  expect(await badge($)).toBeNull()
+})
+
+test('a merge request merged on GitLab while its badge said open stays two seconds too', async ($, on) => {
+  const clock = mock.clock(on)
+  const w = world(on, { forBranch: NOT_GITHUB, mrForBranch: glabMr('opened'), mrForLink: glabMr('opened') })
+  shell(on, () => '')
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await clock.settle()
+
+  w.mrForLink = glabMr('merged')
+  w.branch = 'main'
+  w.mrForBranch = failed('no open merge request available for "main"')
+  await $.tool.call({ tool: 'Bash', command: 'git switch main' })
+  expect(await badge($)).toMatchObject({ alt: 'Merge request, merged', label: '!12' })
+
+  await clock.advance(2_000)
+  expect(await badge($)).toBeNull()
+})

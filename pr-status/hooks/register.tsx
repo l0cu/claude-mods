@@ -313,36 +313,47 @@ async function readOthers($: EngineInterface) {
   await keepOthers($, now, now === undefined ? undefined : await listOthers($))
 }
 
+// The badge of the branch left, shown merged or closed when gh or glab now
+// says so: a watcher outside the plugin may have seen the merge, and the
+// branch been left, before the badge was asked again.
+async function showIfEnded($: EngineInterface, left: PullRequest, asking: ReturnType<typeof viewLink>) {
+  const found = await asking
+
+  if (found && (found.state === 'merged' || found.state === 'closed')) {
+    await show($, { ...left, state: found.state, title: found.title })
+  }
+}
+
 // The pull or merge request of the folder's branch, as gh or glab knows it,
-// and the user's others, asked at the same time. One that neither can see
-// (made in the session, with no gh or glab to ask) stays while its branch is
-// the same.
+// and the user's others, asked at the same time; and, when the branch was
+// left with its badge still open, that badge's state too, so a merged or
+// closed one stays two seconds. One that neither can see (made in the
+// session, with no gh or glab to ask) stays while its branch is the same.
 async function lookUp($: EngineInterface) {
   const now = await branchOf($)
   branch = now
 
-  if (now === undefined) {
-    await showFor($, now, null)
-    await keepOthers($, now, undefined)
+  const left = await read($, prAtom)
+  const ending =
+    left !== null && left.branch !== now && isLive(left) && lingering === null
+      ? showIfEnded($, left, viewLink($, left))
+      : null
+  const listing = now === undefined ? undefined : listOthers($)
+  let next: PullRequest | null = null
 
-    return
-  }
-
-  const listing = listOthers($)
-
-  if (now === null) {
-    await showFor($, now, null)
-  } else {
+  if (now !== undefined && now !== null) {
     const found = await viewBranch($, now)
 
     if (found) {
-      await showFor($, now, { ...found, branch: now })
+      next = { ...found, branch: now }
     } else {
       const shown = await read($, prAtom)
-      await showFor($, now, found === undefined && shown?.branch === now ? shown : null)
+      next = found === undefined && shown?.branch === now ? shown : null
     }
   }
 
+  await ending
+  await showFor($, now, next)
   await keepOthers($, now, await listing)
 }
 
