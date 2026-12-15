@@ -13,13 +13,13 @@ versió quan canvia la carpeta d'un plugin; les plantilles porten una línia de 
 i els resums dels README de l'arrel no diuen res fals i esmenten cada ordre i cada lloc on es
 mostra el plugin. Cap plugin canvia, i no hi ha versió nova.
 
-**Progrés** 2 / 5
+**Progrés** 3 / 5
 
 | | Tasca | Fitxers | Commit |
 |:-:|---|---|---|
 | ✅ | **T1** · L'ordre de feina: una tasca afegida va a la issue només si canvia el que es lliura (1); els passos del prompt d'instal·lació són documentació (2); les issues de harness, CI o documentació, des de qui treballa al repositori, amb versió només si canvia un plugin (4); la versió segueix el tipus de la issue, i una correcció que necessita una ordre o un disparador nou continua sent-ho (6); els resums de l'arrel, sense res fals i amb cada ordre i cada lloc (7) | [`CLAUDE.md`](../CLAUDE.md) | `d068559` |
-| ✅ | **T2** · Els passos de publicar: la versió segueix el tipus de la issue (6), i el resum del plugin als README de l'arrel diu cada ordre i cada lloc, i els detalls van al README del plugin (7) | [`README.md`](../README.md), [`README.ca.md`](../README.ca.md) | aquest |
-| ⬜ | **T3** · El paràgraf del pla: les tasques que afegeix l'usuari hi van sempre, i a la issue només si canvien el que es lliura (1) | [`README.md`](README.md) | |
+| ✅ | **T2** · Els passos de publicar: la versió segueix el tipus de la issue (6), i el resum del plugin als README de l'arrel diu cada ordre i cada lloc, i els detalls van al README del plugin (7) | [`README.md`](../README.md), [`README.ca.md`](../README.ca.md) | `a245678` |
+| ✅ | **T3** · El paràgraf del pla: les tasques que afegeix l'usuari hi van sempre, i a la issue només si canvien el que es lliura (1) | [`README.md`](README.md) | aquest |
 | ⬜ | **T4** · Una línia "Versió: `<plugin> <x.y.z>`, o cap" a les plantilles, que `new-issue` omple seguint el tipus; i les issues de harness, CI o documentació, des de qui treballa al repositori (4, 5) | `issue.md`, `bug.md`, [`SKILL.md`](../.claude/skills/new-issue/SKILL.md) | |
 | ⬜ | **T5** · El `harness-reviewer` comprova: el comportament trobat pel camí al paràgraf del pla, en el commit que el fa, i el cos de la issue des del que veu l'usuari (3); la versió segons el tipus de la issue i la línia de versió (5, 6); els resums de l'arrel sense res fals i amb cada ordre i cada lloc (7); i la regla de les tasques afegides (1) | [`harness-reviewer.md`](../.claude/agents/harness-reviewer.md) | |
 

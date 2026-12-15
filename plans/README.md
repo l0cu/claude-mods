@@ -26,8 +26,9 @@ l'aprovació, i per què. El comportament trobat pel camí.>
 - **The paragraph** between **Branca** and **Progrés** says what changes, what was decided with
   the user, which tasks were added or changed after the approval and why, and the behaviour
   found on the way. It is updated in the same commit as such a task or behaviour, so the plan
-  alone explains the issue's outcome; behaviour found on the way goes into the issue's body
-  too ([CLAUDE.md](../CLAUDE.md#order-of-work)).
+  alone explains the issue's outcome. A task added or changed is always here, and in the
+  issue's body only when it changes what the pull request delivers; behaviour found on the way
+  goes into the issue's body too ([CLAUDE.md](../CLAUDE.md#order-of-work)).
 - A table, not a `- [ ]` checklist: it reads well in the editor's preview and on GitHub alike.
 - **Files**: a Markdown document of the repository is a relative link, its name in backticks as
   the text; every other file stays a name in backticks. File names only (no paths) unless two
