@@ -7,6 +7,11 @@ labels: 'type: fix'
 
 <!-- En català. -->
 
+**Versió:** `<plugin> <x.y.z>`, o cap
+
+<!-- La que en portarà la correcció (l'últim número), o "cap" si no canvia la carpeta de cap
+     plugin; si no la saps, deixa-la tal com és. -->
+
 ## Què passa
 
 ## Què s'esperava
