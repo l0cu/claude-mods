@@ -307,13 +307,13 @@ draft pull or merge requests in the same repository, each with its icon and
 its own link: at most five, then `+N`. GitHub is read with `gh`, GitLab with
 `glab`.
 
-- **Terminal and Claude Code Desktop:** at the right of the prompt's footer,
-  after the session's modes, the branch's title cut to 40 columns and the
-  others as their icon and number alone, with no title. The terminal draws no
-  icon: the number takes the state's colour.
-- **VS Code:** the band above the prompt, a row for each pull or merge
-  request with its title, since VS Code gives plugins no place in the
-  prompt's footer.
+- **Terminal:** at the right of the prompt's footer, after the session's
+  modes, the branch's title cut to 40 columns and the others as their number
+  alone, with no title. The terminal draws no icon: the number takes the
+  state's colour.
+- **Claude Code Desktop and VS Code:** the band above the prompt, a row for
+  each pull or merge request with its icon and title, since the prompt's
+  footer has no place for them there.
 
 ### How it finds it
 
@@ -394,9 +394,9 @@ only the `claude plugin` command from the shell; do not edit anything under
     plugins, tell me to install them again from GitHub. Remind me to check in
     `/plugin` that auto-update is on for `claude-mods`, and ask me to type
     `/reload-plugins` in this session: you cannot type that command yourself.
-    Once I have, a branch with a pull request shows its icon, number and title
-    at the right of the prompt's footer (in VS Code, in the band above the
-    prompt).
+    Once I have, a branch with a pull request shows its number and title: in
+    Claude Code Desktop and VS Code, with its icon, in the band above the
+    prompt; in the terminal, with no icon, at the right of the prompt's footer.
 ```
 
 </details>

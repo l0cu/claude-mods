@@ -40,22 +40,27 @@ async function start($: Engine, on: On, state: string, isDraft = false, title: s
   await clock.settle()
 }
 
-test('VS Code: a row of the band above the prompt, its icon beside the link', async ($, on) => {
+// The surfaces that draw the pull requests in the band above the prompt.
+const BAND_SURFACES = ['vscode', 'desktop'] as const
+
+test('VS Code and desktop: a row of the band above the prompt, its icon beside the link', async ($, on) => {
   await start($, on, 'OPEN')
 
-  const ui = await $.ui.mount({ ...BAND, surface: 'vscode' })
-  const icon = await ui.find({ type: 'Svg' })
-  expect(icon?.props.alt).toBe('Pull request, open')
-  expect(String(icon?.props.source)).toContain('fill="#1f883d"')
-  expect((await ui.find({ type: 'Link' }))?.props.href).toBe(PR)
-  expect((await ui.find({ type: 'Text', text: '#97' }))?.text).toBe('#97')
-  const title = await ui.find({ type: 'Text', text: TITLE })
-  expect(title?.text).toBe(` ${TITLE}`)
-  expect(title?.props.wrap).toBe('truncate-end')
-  await ui.unmount()
+  for (const surface of BAND_SURFACES) {
+    const ui = await $.ui.mount({ ...BAND, surface })
+    const icon = await ui.find({ type: 'Svg' })
+    expect(icon?.props.alt).toBe('Pull request, open')
+    expect(String(icon?.props.source)).toContain('fill="#1f883d"')
+    expect((await ui.find({ type: 'Link' }))?.props.href).toBe(PR)
+    expect((await ui.find({ type: 'Text', text: '#97' }))?.text).toBe('#97')
+    const title = await ui.find({ type: 'Text', text: TITLE })
+    expect(title?.text).toBe(` ${TITLE}`)
+    expect(title?.props.wrap).toBe('truncate-end')
+    await ui.unmount()
+  }
 })
 
-test('the band is left to a survey, and to the other surfaces\' own sites', async ($, on) => {
+test('the band is left to a survey, and on the terminal to the footer', async ($, on) => {
   await start($, on, 'OPEN')
 
   const draws = async (surface: 'vscode' | 'desktop' | 'terminal', hasSurvey: boolean) => {
@@ -72,7 +77,8 @@ test('the band is left to a survey, and to the other surfaces\' own sites', asyn
 
   expect(await draws('vscode', false)).toBe(true)
   expect(await draws('vscode', true)).toBe(false)
-  expect(await draws('desktop', false)).toBe(false)
+  expect(await draws('desktop', false)).toBe(true)
+  expect(await draws('desktop', true)).toBe(false)
   expect(await draws('terminal', false)).toBe(false)
 })
 
@@ -102,7 +108,7 @@ test('each state has its own icon and colour', async ($, on) => {
   await clock.settle()
 
   for (const [, , name, color] of states) {
-    const ui = await $.ui.mount({ ...FOOTER([]), surface: 'desktop' })
+    const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
     const icon = await ui.find({ type: 'Svg' })
     expect(icon?.props.alt).toBe(`Pull request, ${name}`)
     expect(String(icon?.props.source)).toContain(`fill="${color}"`)
@@ -113,14 +119,13 @@ test('each state has its own icon and colour', async ($, on) => {
   }
 })
 
-test('desktop and terminal: at the right of the footer, after the modes, which stay', async ($, on) => {
+test('terminal: at the right of the footer, after the modes, which stay', async ($, on) => {
   await start($, on, 'MERGED')
 
-  const desktop = await $.ui.mount({ ...FOOTER(['focus']), surface: 'desktop' })
-  expect((await desktop.find({ type: 'Svg' }))?.props.alt).toBe('Pull request, merged')
-  expect((await desktop.find({ type: 'Text', text: '·' }))?.text).toBe('·')
-  expect((await desktop.find({ type: 'Link' }))?.props.href).toBe(PR)
-  await desktop.unmount()
+  const withModes = await $.ui.mount({ ...FOOTER(['focus']), surface: 'terminal' })
+  expect((await withModes.find({ type: 'Text', text: '·' }))?.text).toBe('·')
+  expect((await withModes.find({ type: 'Link' }))?.props.href).toBe(PR)
+  await withModes.unmount()
 
   // The terminal draws no SVG: the number takes the state's colour.
   const terminal = await $.ui.mount({ ...FOOTER([]), surface: 'terminal' })
@@ -132,23 +137,38 @@ test('desktop and terminal: at the right of the footer, after the modes, which s
   await terminal.unmount()
 })
 
+test('desktop: the footer is left as it was, with no pull request', async ($, on) => {
+  // The engine's own footer, under the plugin's hook.
+  on('ui.render', { component: 'SessionMode' }, ($, e) => {
+    const { Text } = $.ui.resolve(e)
+
+    return <Text>{e.props.modes.join(' & ')}</Text>
+  })
+  await startWith($, on, [98, 99])
+
+  const footer = await drawn($, { ...FOOTER(['focus', 'memory paused']), surface: 'desktop' })
+  expect(footer.links).toEqual([])
+  expect(footer.icons).toEqual([])
+  expect(footer.texts).toEqual(['focus & memory paused'])
+})
+
 test('the title follows the number, cut to 40 columns in the footer', async ($, on) => {
   const long = 'pr-status: a title much longer than the footer can hold beside the modes'
   await start($, on, 'OPEN', false, long)
 
-  for (const surface of ['desktop', 'terminal'] as const) {
-    const ui = await $.ui.mount({ ...FOOTER(['focus']), surface })
-    const title = await ui.find({ type: 'Text', text: 'pr-status: a title' })
-    expect(title?.text).toBe(' pr-status: a title much longer than the…')
-    expect(Array.from(title?.text.trim() ?? '').length).toBe(40)
-    expect((await ui.find({ type: 'Text', text: '·' }))?.text).toBe('·')
-    await ui.unmount()
-  }
+  const ui = await $.ui.mount({ ...FOOTER(['focus']), surface: 'terminal' })
+  const title = await ui.find({ type: 'Text', text: 'pr-status: a title' })
+  expect(title?.text).toBe(' pr-status: a title much longer than the…')
+  expect(Array.from(title?.text.trim() ?? '').length).toBe(40)
+  expect((await ui.find({ type: 'Text', text: '·' }))?.text).toBe('·')
+  await ui.unmount()
 
-  // The band in VS Code takes the whole title, and cuts it at the row's end.
-  const band = await $.ui.mount({ ...BAND, surface: 'vscode' })
-  expect((await band.find({ type: 'Text', text: long }))?.props.wrap).toBe('truncate-end')
-  await band.unmount()
+  // The band takes the whole title, and cuts it at the row's end.
+  for (const surface of BAND_SURFACES) {
+    const band = await $.ui.mount({ ...BAND, surface })
+    expect((await band.find({ type: 'Text', text: long }))?.props.wrap).toBe('truncate-end')
+    await band.unmount()
+  }
 })
 
 test('with no title, the number alone', async ($, on) => {
@@ -156,7 +176,7 @@ test('with no title, the number alone', async ($, on) => {
 
   for (const [surface, site] of [
     ['vscode', BAND],
-    ['desktop', FOOTER([])],
+    ['desktop', BAND],
     ['terminal', FOOTER([])],
   ] as const) {
     const ui = await $.ui.mount({ ...site, surface })
@@ -255,15 +275,6 @@ async function drawn($: Engine, site: Parameters<Engine['ui']['mount']>[0]) {
   return { links, icons, texts, colors }
 }
 
-test('desktop: the branch\'s with its title, then the others with their icon and number', async ($, on) => {
-  await startWith($, on, [98, 99])
-
-  const footer = await drawn($, { ...FOOTER(['focus']), surface: 'desktop' })
-  expect(footer.links).toEqual([PR, pull(98), pull(99)])
-  expect(footer.icons).toEqual(['Pull request, open', 'Pull request, open', 'Pull request, draft'])
-  expect(footer.texts).toEqual(['·', '#97', ` ${TITLE}`, '#98', '#99'])
-})
-
 test('terminal: the others\' numbers in their state\'s colour, with no icon', async ($, on) => {
   await startWith($, on, [98, 99])
 
@@ -272,34 +283,41 @@ test('terminal: the others\' numbers in their state\'s colour, with no icon', as
   expect(footer.links).toEqual([PR, pull(98), pull(99)])
   expect(footer.texts).toEqual(['#97', ` ${TITLE}`, '#98', '#99'])
   expect(footer.colors).toEqual(['#1f883d', undefined, '#1f883d', '#6e7781'])
+
+  const withModes = await drawn($, { ...FOOTER(['focus']), surface: 'terminal' })
+  expect(withModes.texts).toEqual(['·', '#97', ` ${TITLE}`, '#98', '#99'])
 })
 
-test('VS Code: a row of the band for each pull request, each with its title', async ($, on) => {
+test('VS Code and desktop: a row of the band for each pull request, each with its title', async ($, on) => {
   await startWith($, on, [98, 99])
 
-  const band = await drawn($, { ...BAND, surface: 'vscode' })
-  expect(band.links).toEqual([PR, pull(98), pull(99)])
-  expect(band.icons).toEqual(['Pull request, open', 'Pull request, open', 'Pull request, draft'])
-  expect(band.texts).toEqual(['#97', ` ${TITLE}`, '#98', ' pull request 98', '#99', ' pull request 99'])
+  for (const surface of BAND_SURFACES) {
+    const band = await drawn($, { ...BAND, surface })
+    expect(band.links).toEqual([PR, pull(98), pull(99)])
+    expect(band.icons).toEqual(['Pull request, open', 'Pull request, open', 'Pull request, draft'])
+    expect(band.texts).toEqual(['#97', ` ${TITLE}`, '#98', ' pull request 98', '#99', ' pull request 99'])
+  }
 })
 
 test('with no pull request on the branch, the others alone', async ($, on) => {
   await startWith($, on, [98], false)
 
-  const footer = await drawn($, { ...FOOTER(['focus']), surface: 'desktop' })
+  const footer = await drawn($, { ...FOOTER(['focus']), surface: 'terminal' })
   expect(footer.links).toEqual([pull(98)])
   expect(footer.texts).toEqual(['·', '#98'])
 
-  const band = await drawn($, { ...BAND, surface: 'vscode' })
-  expect(band.links).toEqual([pull(98)])
-  expect(band.texts).toEqual(['#98', ' pull request 98'])
+  for (const surface of BAND_SURFACES) {
+    const band = await drawn($, { ...BAND, surface })
+    expect(band.links).toEqual([pull(98)])
+    expect(band.texts).toEqual(['#98', ' pull request 98'])
+  }
 })
 
 test('at most five others, then +N for the rest', async ($, on) => {
   await startWith($, on, [90, 91, 92, 93, 94, 95, 96, 98])
 
   for (const [surface, site] of [
-    ['desktop', FOOTER([])],
+    ['desktop', BAND],
     ['terminal', FOOTER([])],
     ['vscode', BAND],
   ] as const) {
@@ -309,7 +327,7 @@ test('at most five others, then +N for the rest', async ($, on) => {
   }
 })
 
-test('GitLab: the branch\'s merge request with its title, then the others as !number with their icon', async ($, on) => {
+test('GitLab: the branch\'s merge request with its title, then the others as !number', async ($, on) => {
   const clock = mock.clock(on)
   const mr = (iid: number) => `https://gitlab.com/group/repo/-/merge_requests/${iid}`
   const json = (iid: number, branch: string, draft = false) => ({
@@ -344,12 +362,12 @@ test('GitLab: the branch\'s merge request with its title, then the others as !nu
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   await clock.settle()
 
-  const footer = await drawn($, { ...FOOTER([]), surface: 'desktop' })
+  const footer = await drawn($, { ...FOOTER([]), surface: 'terminal' })
   expect(footer.links).toEqual([mr(12), mr(13), mr(14)])
-  expect(footer.icons).toEqual(['Merge request, open', 'Merge request, open', 'Merge request, draft'])
   expect(footer.texts).toEqual(['!12', ' merge request 12', '!13', '!14'])
 
-  const band = await drawn($, { ...BAND, surface: 'vscode' })
+  const band = await drawn($, { ...BAND, surface: 'desktop' })
   expect(band.links).toEqual([mr(12), mr(13), mr(14)])
+  expect(band.icons).toEqual(['Merge request, open', 'Merge request, open', 'Merge request, draft'])
   expect(band.texts).toEqual(['!12', ' merge request 12', '!13', ' merge request 13', '!14', ' merge request 14'])
 })

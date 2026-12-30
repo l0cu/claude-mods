@@ -4,6 +4,14 @@ Versions of the plugins in this marketplace, each under `## <plugin>
 <version>`. Each release is tagged `<plugin>--v<version>` (`usage-v<version>`
 up to usage 0.6.4).
 
+## pr-status 0.4.2
+
+- Claude Code Desktop draws the pull and merge requests in the band above the
+  prompt, as VS Code does: a row for each, the branch's first, with its icon,
+  number, title and link. Its footer, where they went before, keeps only a
+  short text of what a plugin draws, without the icon or the link; it now shows
+  the session's modes alone. The terminal and VS Code are unchanged.
+
 ## pr-status 0.4.1
 
 - A pull or merge request merged or closed on the website while its badge
