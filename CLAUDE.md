@@ -31,7 +31,8 @@ translation of README.md and says the same.
      version only when a plugin's folder changes. Behaviour found on the way that the body does
      not describe goes into the plan's paragraph in the commit that makes it, and into the
      issue's body before the pull request. Documentation, the CHANGELOG and install-prompt
-     steps (even one that checks a new tool) stay in the plan alone.
+     steps (even one that checks a new tool) stay in the plan alone, unless they are what the
+     issue is for.
    - **Stop and ask** at any doubt the plan does not settle. Never guess what the user wants.
 5. **A summary, then the pull request**, which says `Closes #<issue>`. Show the commits, what
    changed, what was found and what was not verified, and ask for an explicit ok. Only then push
@@ -85,7 +86,8 @@ translation of README.md and says the same.
   groups 1 and 2 in the branch; take groups 3 and 4 to the user.
 - **Before the first push**: `git fetch origin main` and `git log --oneline HEAD..origin/main`.
   If main moved, rebase onto it (`--force-with-lease` if the branch was pushed); on a conflict,
-  abort and let the user decide. Never merge `main` into a branch.
+  abort and let the user decide. Never merge `main` into a branch. If the rebase changes the
+  plugin's next version, correct `plugin.json`, the CHANGELOG and the issue's **Versió** line.
 - Open it with `gh pr create`, following
   [`.github/pull_request_template.md`](.github/pull_request_template.md).
 - **Watch each pull request once it is open**, without being asked:

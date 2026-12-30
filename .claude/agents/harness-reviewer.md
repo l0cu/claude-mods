@@ -43,8 +43,8 @@ Read the whole section a rule is in, not only the line that matches.
   - a plugin's folder changed without its `version` raised as the issue's type says (the
     middle number for a `type: feat`, the last for any other; a fix that needs a new command
     or trigger stays a fix) and its `## <plugin> <version>` section in `CHANGELOG.md`, or a
-    version that is not the one on the issue's **Versió** line (an issue made before #40 has
-    none);
+    version that is not the one on the issue's **Versió** line (an issue made before #40
+    was merged may have none);
   - what a plugin does changed, and its own `README.md`, or its section in `README.md` and
     `README.ca.md`, still says the old thing;
   - a plugin's section in `README.md` or `README.ca.md` that says something false, or leaves
@@ -68,7 +68,7 @@ Read the whole section a rule is in, not only the line that matches.
     and into the issue's body when it changes what the pull request delivers; behaviour found
     on the way goes into both. Documentation, the CHANGELOG and install-prompt steps (even one
     that checks a new tool) are the plan's alone, and are no finding when the body leaves them
-    out;
+    out, unless they are what the issue is for;
   - behaviour found on the way, or a task added after the approval, that is not in the plan's
     paragraph, or that reaches the paragraph in a later commit than the one that makes it
     (`git log -p <commit> -- plans/`);
