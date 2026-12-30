@@ -11,12 +11,12 @@ prova a l'app real es fa abans de la pull request, amb una còpia temporal del p
 carrega en aquesta sessió de Desktop (no s'instal·la res) i que ensenya la pull request #39, ja
 fusionada, perquè aquesta branca encara no en té cap; després s'esborra. La versió passa a 0.4.2.
 
-**Progrés** 1 / 3
+**Progrés** 2 / 3
 
 | | Tasca | Fitxers | Commit |
 |:-:|---|---|---|
-| ✅ | **T1** · A `AbovePrompt`, Desktop dibuixa les mateixes files que VS Code; a `SessionMode`, tot el que no sigui el terminal passa (`next(e)`), i se'n treu la icona, que només feia servir Desktop. Proves: a Desktop, la banda amb una pull request, amb diverses, sense la de la branca, amb més de cinc, sense títol, amb una enquesta i a GitLab; el peu de Desktop només amb els modes; el terminal i VS Code, igual que ara; les proves de detecció miren el badge a la banda | `register.tsx`, `badge.test.tsx`, `detect.test.tsx` | aquest |
-| 🔄 | **T2** · La documentació diu que Desktop fa servir la banda; les descripcions del plugin i del marketplace, també; la versió 0.4.2 amb la seva secció al CHANGELOG | [`pr-status/README.md`](../pr-status/README.md), [`README.md`](../README.md), [`README.ca.md`](../README.ca.md), `plugin.json`, `marketplace.json`, [`CHANGELOG.md`](../CHANGELOG.md) | |
-| ⬜ | **T3** · La prova a l'app Desktop real amb la còpia temporal: l'usuari mira que es vegin la icona, el número i el títol, que l'enllaç obri la pull request, que el peu no la repeteixi i que la banda d'`usage` continuï sortint. Si no es veu, es continua diagnosticant abans de cap pull request | | |
+| ✅ | **T1** · A `AbovePrompt`, Desktop dibuixa les mateixes files que VS Code; a `SessionMode`, tot el que no sigui el terminal passa (`next(e)`), i se'n treu la icona, que només feia servir Desktop. Proves: a Desktop, la banda amb una pull request, amb diverses, sense la de la branca, amb més de cinc, sense títol, amb una enquesta i a GitLab; el peu de Desktop només amb els modes; el terminal i VS Code, igual que ara; les proves de detecció miren el badge a la banda | `register.tsx`, `badge.test.tsx`, `detect.test.tsx` | `98c923f` |
+| ✅ | **T2** · La documentació diu que Desktop fa servir la banda; les descripcions del plugin i del marketplace, també; la versió 0.4.2 amb la seva secció al CHANGELOG | [`pr-status/README.md`](../pr-status/README.md), [`README.md`](../README.md), [`README.ca.md`](../README.ca.md), `plugin.json`, `marketplace.json`, [`CHANGELOG.md`](../CHANGELOG.md) | aquest |
+| 🔄 | **T3** · La prova a l'app Desktop real amb la còpia temporal: l'usuari mira que es vegin la icona, el número i el títol, que l'enllaç obri la pull request, que el peu no la repeteixi i que la banda d'`usage` continuï sortint. Si no es veu, es continua diagnosticant abans de cap pull request | | |
 
 ✅ feta · 🔄 en curs · ⬜ per fer
