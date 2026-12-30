@@ -1,0 +1,23 @@
+# #45 · fix(pr-status): a Claude Code Desktop, el número de la pull request queda més avall que el títol
+
+**Branca** `45-fix-pr-status-desktop-align` · **Èpica** #14
+
+A la banda, el número i el títol eren dos `Text` dins d'un `Link`, i només el del títol es
+retallava (`truncate-end`). Desktop pinta un `Text` retallable com a `inline-block` amb
+`overflow: hidden`, que es recolza a la línia per la vora de baix i no per la base de les lletres:
+el títol pujava 4 px respecte del número. VS Code el pinta com un `span` normal, i per això allà es
+veia bé. Ara cada fila és un sol `Text` retallable amb el `Link` a dins, i el número i el títol són
+el mateix text. Es va triar mesurant tres estructures en una pàgina amb els estils de Desktop: un
+sol `Text` dins del `Link` alineava el número amb el títol, però no amb la icona. Trobat pel camí: a
+Desktop, un títol que no hi cabia saltava a una segona línia i sortia de la fila; ara es talla al
+final. El terminal no canvia. La versió passa a 0.5.1.
+
+**Progrés** 1 / 3
+
+| | Tasca | Fitxers | Commit |
+|:-:|---|---|---|
+| ✅ | **T1** · Cada fila de la banda, un sol `Text` retallable amb el `Link` a dins. Proves: a Desktop, VS Code i mòbil, una fila té un sol `Text`, que es talla al final, i l'enllaç porta a la pull request; les altres, amb el text de la fila sencer | `register.tsx`, `badge.test.tsx`, `detect.test.tsx` | aquest |
+| ⬜ | **T2** · La versió 0.5.1 amb la seva secció al CHANGELOG; els README, repassats | `plugin.json`, [`CHANGELOG.md`](../CHANGELOG.md) | |
+| ⬜ | **T3** · La prova a les apps reals amb una còpia temporal: l'usuari mira a Desktop l'alineació, un títol llarg i l'enllaç; a VS Code i al mòbil, que la fila es vegi bé i que l'enllaç obri la pull request. Després s'esborra la còpia | | |
+
+✅ feta · 🔄 en curs · ⬜ per fer

@@ -542,13 +542,15 @@ export const register: Register = on => {
 
     const { Box, Link, Svg, Text } = $.ui.resolve(e)
     const { drawn, more } = fewOthers(others)
+    // The number and the title are one Text, the link inside it: the desktop
+    // sets a Text that is cut on its bottom edge, so beside another in the same
+    // line it stands higher.
     const row = (one: PullRequest) => (
       <Box flexDirection="row" alignItems="center" gap={1}>
         <Svg source={iconSvg(one.state)} width={ICON_SIZE} height={ICON_SIZE} alt={iconAlt(one)} />
-        <Link href={one.url}>
-          <Text>{label(one)}</Text>
-          {one.title === null ? null : <Text wrap="truncate-end"> {one.title}</Text>}
-        </Link>
+        <Text wrap="truncate-end">
+          <Link href={one.url}>{one.title === null ? label(one) : `${label(one)} ${one.title}`}</Link>
+        </Text>
       </Box>
     )
 

@@ -34,10 +34,17 @@ async function badge($: Engine) {
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
   const link = await ui.find({ type: 'Link' })
   const icon = await ui.find({ type: 'Svg' })
-  const text = await ui.find({ type: 'Text', text: /^[#!]\d+$/ })
   await ui.unmount()
 
-  return link ? { alt: String(icon?.props.alt), label: text?.text, href: String(link.props.href) } : null
+  if (!link) {
+    return null
+  }
+
+  // The test's text of a link opens with its address.
+  const href = String(link.props.href)
+  const label = link.text.replace(href, '').match(/^[#!]\d+/)?.[0]
+
+  return { alt: String(icon?.props.alt), label, href }
 }
 
 const PR = 'https://github.com/l0cu/claude-mods/pull/97'
