@@ -38,7 +38,7 @@ the rest.
 A session followed from the Claude mobile app shows them on the computer
 alone: [Claude Code's docs](https://code.claude.com/docs/en/plugins/mods/overview#where-mods-run)
 do not list the app among the places that draw what a plugin shows, and on
-Android none did.
+Android it drew none.
 
 ## How it finds it
 
