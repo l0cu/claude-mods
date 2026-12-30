@@ -13,11 +13,11 @@ superfície. Per això l'usuari va decidir corregir la documentació. El codi co
 files si una app mòbil les demana: només en canvia el comentari. La secció 0.5.0 del CHANGELOG es
 queda com a registre, i la 0.5.2 la corregeix.
 
-**Progrés** 1 / 2
+**Progrés** 2 / 2
 
 | | Tasca | Fitxers | Commit |
 |:-:|---|---|---|
-| ✅ | **T1** · El comentari de la banda diu que l'app mòbil avui no la demana, i que les files s'hi dibuixarien si ho fes; cap canvi de comportament, amb les 50 proves iguals | `register.tsx` | aquest |
-| ⬜ | **T2** · El mòbil surt dels llocs on es veu el plugin: els tres README, el prompt d'instal·lació en les dues llengües i les dues descripcions. El README del plugin diu què passa en seguir una sessió des del mòbil. La versió 0.5.2 amb la seva secció al CHANGELOG, que corregeix la 0.5.0 | [`pr-status/README.md`](../pr-status/README.md), [`README.md`](../README.md), [`README.ca.md`](../README.ca.md), `plugin.json`, `marketplace.json`, [`CHANGELOG.md`](../CHANGELOG.md) | |
+| ✅ | **T1** · El comentari de la banda diu que l'app mòbil avui no la demana, i que les files s'hi dibuixarien si ho fes; cap canvi de comportament, amb les 50 proves iguals | `register.tsx` | `316a168` |
+| ✅ | **T2** · El mòbil surt dels llocs on es veu el plugin: els tres README, el prompt d'instal·lació en les dues llengües i les dues descripcions. El README del plugin diu què passa en seguir una sessió des del mòbil. La versió 0.5.2 amb la seva secció al CHANGELOG, que corregeix la 0.5.0 | [`pr-status/README.md`](../pr-status/README.md), [`README.md`](../README.md), [`README.ca.md`](../README.ca.md), `plugin.json`, `marketplace.json`, [`CHANGELOG.md`](../CHANGELOG.md) | aquest |
 
 ✅ feta · 🔄 en curs · ⬜ per fer
