@@ -61,3 +61,4 @@ One line per plan, by issue number:
 - [#41](41-fix-pr-status-desktop-band.md) · fix(pr-status): a Claude Code Desktop, la pull request es veu a la banda de sobre del quadre de text
 - [#42](42-feat-pr-status-mobile-band.md) · feat(pr-status): la pull request també es veu a l'app del mòbil
 - [#45](45-fix-pr-status-desktop-align.md) · fix(pr-status): a Claude Code Desktop, el número de la pull request queda més avall que el títol
+- [#48](48-fix-pr-status-docs-no-mobile.md) · fix(pr-status): la documentació diu que les pull requests surten a l'app mòbil, i no hi surten
