@@ -12,12 +12,12 @@ sol `Text` dins del `Link` alineava el número amb el títol, però no amb la ic
 Desktop, un títol que no hi cabia saltava a una segona línia i sortia de la fila; ara es talla al
 final. El terminal no canvia. La versió passa a 0.5.1.
 
-**Progrés** 1 / 3
+**Progrés** 2 / 3
 
 | | Tasca | Fitxers | Commit |
 |:-:|---|---|---|
-| ✅ | **T1** · Cada fila de la banda, un sol `Text` retallable amb el `Link` a dins. Proves: a Desktop, VS Code i mòbil, una fila té un sol `Text`, que es talla al final, i l'enllaç porta a la pull request; les altres, amb el text de la fila sencer | `register.tsx`, `badge.test.tsx`, `detect.test.tsx` | aquest |
-| ⬜ | **T2** · La versió 0.5.1 amb la seva secció al CHANGELOG; els README, repassats | `plugin.json`, [`CHANGELOG.md`](../CHANGELOG.md) | |
+| ✅ | **T1** · Cada fila de la banda, un sol `Text` retallable amb el `Link` a dins. Proves: a Desktop, VS Code i mòbil, una fila té un sol `Text`, que es talla al final, i l'enllaç porta a la pull request; les altres, amb el text de la fila sencer | `register.tsx`, `badge.test.tsx`, `detect.test.tsx` | `f778002` |
+| ✅ | **T2** · La versió 0.5.1 amb la seva secció al CHANGELOG; els README, repassats | `plugin.json`, [`CHANGELOG.md`](../CHANGELOG.md) | aquest |
 | ⬜ | **T3** · La prova a les apps reals amb una còpia temporal: l'usuari mira a Desktop l'alineació, un títol llarg i l'enllaç; a VS Code i al mòbil, que la fila es vegi bé i que l'enllaç obri la pull request. Després s'esborra la còpia | | |
 
 ✅ feta · 🔄 en curs · ⬜ per fer

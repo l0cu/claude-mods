@@ -4,6 +4,13 @@ Versions of the plugins in this marketplace, each under `## <plugin>
 <version>`. Each release is tagged `<plugin>--v<version>` (`usage-v<version>`
 up to usage 0.6.4).
 
+## pr-status 0.5.1
+
+- Claude Code Desktop sets the icon, the number and the title of a pull or
+  merge request on one line, where the number stood a few pixels below the
+  title; and a title too long for the row is cut at its end, where it moved to
+  a second line. The terminal is unchanged.
+
 ## pr-status 0.5.0
 
 - The Claude mobile app shows the pull and merge requests of a session it
