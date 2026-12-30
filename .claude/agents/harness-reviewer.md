@@ -40,10 +40,17 @@ Read the whole section a rule is in, not only the line that matches.
 ## What to look for
 
 - **A current rule broken** by an added or changed line. In particular:
-  - a plugin's folder changed without its `version` raised (the last number for a fix, the
-    middle one for a feature) and its `## <plugin> <version>` section in `CHANGELOG.md`;
+  - a plugin's folder changed without its `version` raised as the issue's type says (the
+    middle number for a `type: feat`, the last for any other; a fix that needs a new command
+    or trigger stays a fix) and its `## <plugin> <version>` section in `CHANGELOG.md`, or a
+    version that is not the one on the issue's **Versió** line (an issue made before #40
+    was merged may have none);
   - what a plugin does changed, and its own `README.md`, or its section in `README.md` and
     `README.ca.md`, still says the old thing;
+  - a plugin's section in `README.md` or `README.ca.md` that says something false, or leaves
+    out a command the plugin runs or a place it shows (its code and its own `README.md` say
+    which); when, how often and the edge cases belong in the plugin's `README.md` and are no
+    finding when the summary leaves them out;
   - `README.md` and `README.ca.md` that no longer say the same thing (`check-docs.mjs` only
     compares their headings and code blocks, not their words);
   - code, commits, comments or English docs not in English, or `README.ca.md`, the branch's
@@ -57,10 +64,17 @@ Read the whole section a rule is in, not only the line that matches.
     `plans/README.md`, or one whose rows do not match the branch's commits (a task done with no
     hash, a hash that is not on the branch);
   - behaviour or a version the pull request delivers that the issue's body (what changes and
-    its acceptance criteria) does not say: a task the user adds or changes, and behaviour
-    found on the way, go into both the plan and the issue's body. Documentation, the CHANGELOG
-    and install-prompt steps are the plan's alone, and are no finding when the body leaves them
-    out;
+    its acceptance criteria) does not say: a task the user adds or changes goes into the plan,
+    and into the issue's body when it changes what the pull request delivers; behaviour found
+    on the way goes into both. Documentation, the CHANGELOG and install-prompt steps (even one
+    that checks a new tool) are the plan's alone, and are no finding when the body leaves them
+    out, unless they are what the issue is for;
+  - behaviour found on the way, or a task added after the approval, that is not in the plan's
+    paragraph, or that reaches the paragraph in a later commit than the one that makes it
+    (`git log -p <commit> -- plans/`);
+  - an issue's body that speaks of functions or files instead of what the plugin's user sees
+    it show and do, or, for an issue on the harness, CI or docs, not for whoever works in this
+    repository; or one that gives a version when no plugin's folder changes;
   - a commit that does not end with `Refs #<issue>` (before its trailer), or a `Closes` in a
     commit: closing is the pull request's job.
 - **An old pattern copied.** For each added line, look for the same pattern in the code around

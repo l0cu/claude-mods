@@ -440,13 +440,18 @@ afegeix.
    `type: fix` pot anar sol; les plantilles són a `.github/ISSUE_TEMPLATE/`). A la seva branca,
    `<issue>-<tipus>-<slug>`, fes el canvi al plugin, dins de la seva carpeta, i
    passa'n els tests: `claude plugin test <plugin>`.
-2. Puja la `version` de `<plugin>/.claude-plugin/plugin.json`: l'últim número
-   per a un bugfix (0.6.4 → 0.6.5), el del mig per a una funcionalitat nova
-   (0.6.x → 0.7.0). Claude Code només actualitza un plugin si la versió canvia.
+2. Puja la `version` de `<plugin>/.claude-plugin/plugin.json` segons el tipus
+   de la issue: el número del mig per a un `type: feat` (0.6.x → 0.7.0),
+   l'últim per a qualsevol altre (0.6.4 → 0.6.5); una correcció que necessita
+   una ordre o un disparador nou per funcionar continua sent una correcció.
+   Claude Code només actualitza un plugin si la versió canvia.
 3. Afegeix una secció `## <plugin> <versió>` al `CHANGELOG.md`. Si ha canviat
    el que fa el plugin, actualitza també `<plugin>/README.md`: només
    s'instal·la la carpeta del plugin, i per tant és el README que Claude Code
-   mostra del plugin instal·lat.
+   mostra del plugin instal·lat. La seva secció en aquest README i al
+   `README.md` és un resum: no diu res fals, i esmenta cada ordre que executa
+   el plugin i cada lloc on es mostra; quan, cada quant i els casos límit es
+   queden al README del plugin.
 4. Obre un pull request que tanqui la issue (`Closes #<issue>`). El workflow
    `plugin` comprova el Markdown (`node scripts/check-docs.mjs`: enllaços i
    àncores, i que els dos README vagin a la par), valida el marketplace i tots

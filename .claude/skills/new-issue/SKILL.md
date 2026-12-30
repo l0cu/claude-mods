@@ -15,7 +15,12 @@ branch of *Order of work*). This is the order.
   title `<plugin or area>: <concrete result>`). A closed epic can be reopened instead: ask.
 - Draft the issue from `.github/ISSUE_TEMPLATE/issue.md` (or `bug.md`): title
   `<type>(<scope>): <description>`, one `type: …` label, the scope a plugin's name, or
-  `harness`, `ci` or `docs`.
+  `harness`, `ci` or `docs`. Its body speaks as the plugin's user sees it, or, on the harness,
+  CI or docs, for whoever works in this repository
+  ([CLAUDE.md](../../../CLAUDE.md#order-of-work)).
+- Fill in its **Versió** line: the plugin's version in `<plugin>/.claude-plugin/plugin.json`
+  on `main`, raised as the type says (the middle number for a `type: feat`, the last for any
+  other), or `cap` when no plugin's folder changes.
 - Every draft, an epic's too, is in Catalan, like the lines around it. Only an issue's
   `<type>(<scope>)` prefix, an epic's `<plugin or area>:` (as in a commit's subject:
   `pr-status:`, `Harness:`) and the labels stay as they are.
