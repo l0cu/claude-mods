@@ -544,9 +544,10 @@ export const register: Register = on => {
     const { drawn, more } = fewOthers(others)
     // The number and the title are one Text, the link inside it: the desktop
     // sets a Text that is cut on its bottom edge, so beside another in the same
-    // line it stands higher.
+    // line it stands higher. VS Code wraps a row unless told not to, and would
+    // move a title too long for it below the icon instead of cutting it.
     const row = (one: PullRequest) => (
-      <Box flexDirection="row" alignItems="center" gap={1}>
+      <Box flexDirection="row" flexWrap="nowrap" alignItems="center" gap={1}>
         <Svg source={iconSvg(one.state)} width={ICON_SIZE} height={ICON_SIZE} alt={iconAlt(one)} />
         <Text wrap="truncate-end">
           <Link href={one.url}>{one.title === null ? label(one) : `${label(one)} ${one.title}`}</Link>

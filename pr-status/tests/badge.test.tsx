@@ -58,6 +58,12 @@ test('VS Code, desktop and mobile: a row of the band above the prompt, its icon 
     // One Text for the whole row, so the number and the title share a line.
     const texts = await ui.findAll({ type: 'Text' })
     expect(texts.map(text => text.props.wrap)).toEqual(['truncate-end'])
+    // The icon's row never wraps, or VS Code moves a long title below the icon.
+    const boxes = await ui.findAll({ type: 'Box' })
+    expect(boxes.map(box => [box.props.flexDirection, box.props.flexWrap])).toEqual([
+      ['column', undefined],
+      ['row', 'nowrap'],
+    ])
     await ui.unmount()
 
     expect((await drawn($, { ...BAND, surface })).texts).toEqual([`#97 ${TITLE}`])

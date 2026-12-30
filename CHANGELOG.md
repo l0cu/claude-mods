@@ -8,8 +8,8 @@ up to usage 0.6.4).
 
 - Claude Code Desktop sets the icon, the number and the title of a pull or
   merge request on one line, where the number stood a few pixels below the
-  title; and a title too long for the row is cut at its end, where it moved to
-  a second line. The terminal is unchanged.
+  title. There and in VS Code, a title too long for the row is cut at its end,
+  where it moved to a second line. The terminal is unchanged.
 
 ## pr-status 0.5.0
 
