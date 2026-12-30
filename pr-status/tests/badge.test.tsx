@@ -41,9 +41,9 @@ async function start($: Engine, on: On, state: string, isDraft = false, title: s
 }
 
 // The surfaces that draw the pull requests in the band above the prompt.
-const BAND_SURFACES = ['vscode', 'desktop'] as const
+const BAND_SURFACES = ['vscode', 'desktop', 'mobile'] as const
 
-test('VS Code and desktop: a row of the band above the prompt, its icon beside the link', async ($, on) => {
+test('VS Code, desktop and mobile: a row of the band above the prompt, its icon beside the link', async ($, on) => {
   await start($, on, 'OPEN')
 
   for (const surface of BAND_SURFACES) {
@@ -63,7 +63,7 @@ test('VS Code and desktop: a row of the band above the prompt, its icon beside t
 test('the band is left to a survey, and on the terminal to the footer', async ($, on) => {
   await start($, on, 'OPEN')
 
-  const draws = async (surface: 'vscode' | 'desktop' | 'terminal', hasSurvey: boolean) => {
+  const draws = async (surface: 'vscode' | 'desktop' | 'mobile' | 'terminal', hasSurvey: boolean) => {
     try {
       const ui = await $.ui.mount({ ...BAND, surface, props: { ...BAND.props, hasSurvey } })
       const link = await ui.find({ type: 'Link' })
@@ -79,6 +79,8 @@ test('the band is left to a survey, and on the terminal to the footer', async ($
   expect(await draws('vscode', true)).toBe(false)
   expect(await draws('desktop', false)).toBe(true)
   expect(await draws('desktop', true)).toBe(false)
+  expect(await draws('mobile', false)).toBe(true)
+  expect(await draws('mobile', true)).toBe(false)
   expect(await draws('terminal', false)).toBe(false)
 })
 
@@ -177,6 +179,7 @@ test('with no title, the number alone', async ($, on) => {
   for (const [surface, site] of [
     ['vscode', BAND],
     ['desktop', BAND],
+    ['mobile', BAND],
     ['terminal', FOOTER([])],
   ] as const) {
     const ui = await $.ui.mount({ ...site, surface })
@@ -288,7 +291,7 @@ test('terminal: the others\' numbers in their state\'s colour, with no icon', as
   expect(withModes.texts).toEqual(['·', '#97', ` ${TITLE}`, '#98', '#99'])
 })
 
-test('VS Code and desktop: a row of the band for each pull request, each with its title', async ($, on) => {
+test('VS Code, desktop and mobile: a row of the band for each pull request, each with its title', async ($, on) => {
   await startWith($, on, [98, 99])
 
   for (const surface of BAND_SURFACES) {
@@ -318,6 +321,7 @@ test('at most five others, then +N for the rest', async ($, on) => {
 
   for (const [surface, site] of [
     ['desktop', BAND],
+    ['mobile', BAND],
     ['terminal', FOOTER([])],
     ['vscode', BAND],
   ] as const) {
@@ -366,8 +370,10 @@ test('GitLab: the branch\'s merge request with its title, then the others as !nu
   expect(footer.links).toEqual([mr(12), mr(13), mr(14)])
   expect(footer.texts).toEqual(['!12', ' merge request 12', '!13', '!14'])
 
-  const band = await drawn($, { ...BAND, surface: 'desktop' })
-  expect(band.links).toEqual([mr(12), mr(13), mr(14)])
-  expect(band.icons).toEqual(['Merge request, open', 'Merge request, open', 'Merge request, draft'])
-  expect(band.texts).toEqual(['!12', ' merge request 12', '!13', ' merge request 13', '!14', ' merge request 14'])
+  for (const surface of BAND_SURFACES) {
+    const band = await drawn($, { ...BAND, surface })
+    expect(band.links).toEqual([mr(12), mr(13), mr(14)])
+    expect(band.icons).toEqual(['Merge request, open', 'Merge request, open', 'Merge request, draft'])
+    expect(band.texts).toEqual(['!12', ' merge request 12', '!13', ' merge request 13', '!14', ' merge request 14'])
+  }
 })
