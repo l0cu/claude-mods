@@ -525,8 +525,9 @@ const fewOthers = (others: PullRequest[]) => ({
 export const register: Register = on => {
   // Everywhere but the terminal the badges are rows of the band above the
   // prompt, the branch's first, each with its title: VS Code and the mobile app
-  // raise no site in the prompt's footer, and the desktop's keeps only a short
-  // text of what a plugin draws there, no icon and no link.
+  // do not raise SessionMode, the footer's site the terminal's badges use, and
+  // the desktop's keeps only a short text of what a plugin draws there, no icon
+  // and no link.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.surface === 'terminal' || e.props.hasSurvey) {
       return next(e)

@@ -32,8 +32,9 @@ the rest.
 - **Claude Code Desktop, VS Code and the Claude mobile app:** the band above
   the prompt, a row for each pull or merge request, the branch's first, each
   with its icon and its title cut at the row's end. VS Code and the mobile app
-  give plugins no place in the prompt's footer, and Desktop's keeps only a
-  short text of what a plugin draws there, without the icon or the link.
+  do not give plugins the place at the right of the prompt's footer, and
+  Desktop's keeps only a short text of what a plugin draws there, without the
+  icon or the link.
 
 ## How it finds it
 

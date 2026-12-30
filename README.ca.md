@@ -329,8 +329,8 @@ després `+N`. GitHub es llegeix amb `gh`, i GitLab amb `glab`.
   color de l'estat.
 - **Claude Code Desktop, VS Code i l'app de Claude del mòbil:** la banda a sobre
   del quadre de text, una fila per pull request o merge request amb la seva
-  icona i el seu títol, perquè allà el peu del quadre de text no té lloc per a
-  ells.
+  icona i el seu títol, perquè allà la dreta del peu del quadre de text no té
+  lloc per a ells.
 
 ### Com el troba
 

@@ -313,7 +313,7 @@ its own link: at most five, then `+N`. GitHub is read with `gh`, GitLab with
   state's colour.
 - **Claude Code Desktop, VS Code and the Claude mobile app:** the band above
   the prompt, a row for each pull or merge request with its icon and title,
-  since the prompt's footer has no place for them there.
+  since the right of the prompt's footer has no place for them there.
 
 ### How it finds it
 

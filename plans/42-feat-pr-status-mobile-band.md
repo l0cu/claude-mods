@@ -15,7 +15,7 @@ de la #41. La versió passa a 0.5.0.
 | | Tasca | Fitxers | Commit |
 |:-:|---|---|---|
 | ✅ | **T1** · A `AbovePrompt`, el mòbil dibuixa les mateixes files que Desktop i VS Code; el terminal passa. Proves: les de la banda, també al mòbil (una pull request, diverses, sense la de la branca, més de cinc, sense títol, títol llarg, enquesta i GitLab); la resta, igual que ara. El comentari de `others`, també amb GitLab | `register.tsx`, `badge.test.tsx`, `index.d.ts` | `d94a0ea` |
-| ✅ | **T2** · La documentació diu en quin lloc de l'app del mòbil surt, el que hi ha vist l'usuari; el prompt d'instal·lació i les descripcions, també; la versió 0.5.0 amb la seva secció al CHANGELOG | [`pr-status/README.md`](../pr-status/README.md), [`README.md`](../README.md), [`README.ca.md`](../README.ca.md), `plugin.json`, `marketplace.json`, [`CHANGELOG.md`](../CHANGELOG.md) | aquest |
+| ✅ | **T2** · La documentació diu en quin lloc de l'app del mòbil surt, el que hi ha vist l'usuari; el prompt d'instal·lació i les descripcions, també; la versió 0.5.0 amb la seva secció al CHANGELOG | [`pr-status/README.md`](../pr-status/README.md), [`README.md`](../README.md), [`README.ca.md`](../README.ca.md), `plugin.json`, `marketplace.json`, [`CHANGELOG.md`](../CHANGELOG.md) | `9e592a6` |
 | 🔄 | **T3** · El que falta mirar al telèfon: que tocar una fila obri la pull request i que un títol llarg no desbordi. Després s'esborra la còpia temporal | | |
 
 ✅ feta · 🔄 en curs · ⬜ per fer
