@@ -4,6 +4,14 @@ Versions of the plugins in this marketplace, each under `## <plugin>
 <version>`. Each release is tagged `<plugin>--v<version>` (`usage-v<version>`
 up to usage 0.6.4).
 
+## pr-status 0.5.2
+
+- The docs no longer say that the Claude mobile app shows the pull and merge
+  requests, as 0.5.0 did: on Android it drew none, and Claude Code's docs do not
+  list the app among the places that draw what a plugin shows. A session
+  followed from it shows them on the computer alone. The terminal, Claude Code
+  Desktop and VS Code are unchanged.
+
 ## pr-status 0.5.1
 
 - Claude Code Desktop sets the icon, the number and the title of a pull or
