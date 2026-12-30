@@ -327,9 +327,10 @@ després `+N`. GitHub es llegeix amb `gh`, i GitLab amb `glab`.
   sessió, amb el títol de la branca tallat a 40 columnes i els altres només amb
   el número, sense títol. El terminal no dibuixa la icona: el número pren el
   color de l'estat.
-- **Claude Code Desktop i VS Code:** la banda a sobre del quadre de text, una
-  fila per pull request o merge request amb la seva icona i el seu títol, perquè
-  allà el peu del quadre de text no té lloc per a ells.
+- **Claude Code Desktop, VS Code i l'app de Claude del mòbil:** la banda a sobre
+  del quadre de text, una fila per pull request o merge request amb la seva
+  icona i el seu títol, perquè allà el peu del quadre de text no té lloc per a
+  ells.
 
 ### Com el troba
 
@@ -416,9 +417,9 @@ servir només l'ordre `claude plugin` des del shell; no editis a mà res de
     comprovi a `/plugin` que l'actualització automàtica de `claude-mods` està
     activada, i demana'm que escrigui `/reload-plugins` en aquesta sessió: tu
     no pots escriure aquesta ordre. Un cop fet, una branca amb un pull request
-    mostra el seu número i el seu títol: a Claude Code Desktop i VS Code, amb la
-    icona, a la banda a sobre del quadre de text; al terminal, sense icona, a la
-    dreta del peu del quadre de text.
+    mostra el seu número i el seu títol: a Claude Code Desktop, VS Code i l'app
+    de Claude del mòbil, amb la icona, a la banda a sobre del quadre de text; al
+    terminal, sense icona, a la dreta del peu del quadre de text.
 ```
 
 </details>

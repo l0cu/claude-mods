@@ -20,7 +20,7 @@
     {
       "name": "pr-status",
       "source": "./pr-status",
-      "description": "The pull request (GitHub) or merge request (GitLab) of the session's branch, as its state's icon (open, draft, merged, closed), its number and title, and a link to it, then your other open pull or merge requests in the repository, read with gh or glab: in the band above the prompt in Claude Code Desktop and VS Code, at the right of the prompt's footer, with no icon, in the terminal"
+      "description": "The pull request (GitHub) or merge request (GitLab) of the session's branch, as its state's icon (open, draft, merged, closed), its number and title, and a link to it, then your other open pull or merge requests in the repository, read with gh or glab: in the band above the prompt in Claude Code Desktop, VS Code and the Claude mobile app, at the right of the prompt's footer, with no icon, in the terminal"
     }
   ]
 }
