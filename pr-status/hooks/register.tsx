@@ -523,13 +523,19 @@ const fewOthers = (others: PullRequest[]) => ({
 })
 
 export const register: Register = on => {
-  // VS Code raises no site in the prompt's footer: there the badges are rows
-  // of the band above the prompt, the branch's first, each with its title.
+  // VS Code raises no site in the prompt's footer, and the desktop's keeps only
+  // a short text of what a plugin draws there, no icon and no link: on both the
+  // badges are rows of the band above the prompt, the branch's first, each with
+  // its title.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    if ((e.surface !== 'vscode' && e.surface !== 'desktop') || e.props.hasSurvey) {
+      return next(e)
+    }
+
     const pr = await read($, prAtom)
     const others = await read($, othersAtom)
 
-    if (e.surface !== 'vscode' || (pr === null && others.length === 0) || e.props.hasSurvey) {
+    if (pr === null && others.length === 0) {
       return next(e)
     }
 
@@ -554,11 +560,14 @@ export const register: Register = on => {
     )
   })
 
-  // The terminal and the desktop: at the right of the prompt's footer, after
-  // the session's modes, which stay; the branch's with its title, then the
-  // others with their number alone. The terminal draws no SVG: there the
-  // number takes the state's colour.
+  // The terminal: at the right of the prompt's footer, after the session's
+  // modes, which stay; the branch's with its title, then the others with their
+  // number alone. It draws no SVG: the number takes the state's colour.
   on('ui.render', { component: 'SessionMode' }, async ($, e, next) => {
+    if (e.surface !== 'terminal') {
+      return next(e)
+    }
+
     const pr = await read($, prAtom)
     const others = await read($, othersAtom)
     const modes = await next(e)
@@ -567,22 +576,15 @@ export const register: Register = on => {
       return modes
     }
 
-    const table = $.ui.resolve(e)
-    const { Box, Link, Text } = table
+    const { Box, Link, Text } = $.ui.resolve(e)
     const hasModes = e.props.modes.length > 0
-    const Svg = e.surface === 'desktop' && 'Svg' in table ? table.Svg : null
-    const icon = (one: PullRequest) =>
-      Svg ? <Svg source={iconSvg(one.state)} width={ICON_SIZE} height={ICON_SIZE} alt={iconAlt(one)} /> : null
-    const number = (one: PullRequest) => (
-      <Text color={e.surface === 'desktop' ? undefined : ICONS[one.state].color}>{label(one)}</Text>
-    )
+    const number = (one: PullRequest) => <Text color={ICONS[one.state].color}>{label(one)}</Text>
     const { drawn, more } = fewOthers(others)
 
     return (
       <Box flexDirection="row" alignItems="center" gap={1}>
         {modes}
         {hasModes ? <Text dimColor>·</Text> : null}
-        {pr === null ? null : icon(pr)}
         {pr === null ? null : (
           <Link href={pr.url}>
             {number(pr)}
@@ -590,10 +592,7 @@ export const register: Register = on => {
           </Link>
         )}
         {drawn.map(one => (
-          <Box flexDirection="row" alignItems="center" gap={1}>
-            {icon(one)}
-            <Link href={one.url}>{number(one)}</Link>
-          </Box>
+          <Link href={one.url}>{number(one)}</Link>
         ))}
         {more > 0 ? <Text dimColor>+{more}</Text> : null}
       </Box>

@@ -56,3 +56,4 @@ One line per plan, by issue number:
 - [#33](33-feat-pr-status-gitlab-glab.md) · feat(pr-status): les merge requests de GitLab amb glab, com les de GitHub
 - [#36](36-chore-issue-body-delivers.md) · chore(harness): el cos de la issue diu el que lliura la pull request
 - [#37](37-fix-pr-status-merged-on-switch.md) · fix(pr-status): la pull request fusionada es queda dos segons encara que el plugin no sabés que s'havia fusionat
+- [#41](41-fix-pr-status-desktop-band.md) · fix(pr-status): a Claude Code Desktop, la pull request es veu a la banda de sobre del quadre de text

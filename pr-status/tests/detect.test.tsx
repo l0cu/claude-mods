@@ -2,8 +2,6 @@ import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On, ProcessRunResult } from 'claude-code'
 
-// The badge as the desktop draws it at the right of the prompt's footer: what
-// its icon says, its number and where it links; null when it draws none.
 // The title of the last pull or merge request the plugin stored, as the
 // engine hears it written.
 function stored(on: On) {
@@ -16,8 +14,24 @@ function stored(on: On) {
   return () => title
 }
 
+const BAND = {
+  plugin: 'pr-status',
+  component: 'AbovePrompt',
+  props: {
+    hasSurvey: false,
+    isCollapsed: false,
+    isWorking: false,
+    maxRows: 10,
+    bodyColumns: 80,
+    scroll: { offset: 0, bodyRows: 10 },
+    view: {},
+  },
+} as const
+
+// The first badge the desktop draws in the band above the prompt: what its
+// icon says, its number and where it links; null when it draws none.
 async function badge($: Engine) {
-  const ui = await $.ui.mount({ plugin: 'pr-status', surface: 'desktop', component: 'SessionMode', props: { modes: [] } })
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
   const link = await ui.find({ type: 'Link' })
   const icon = await ui.find({ type: 'Svg' })
   const text = await ui.find({ type: 'Text', text: /^[#!]\d+$/ })
