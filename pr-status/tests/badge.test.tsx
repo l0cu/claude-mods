@@ -51,7 +51,10 @@ test('VS Code, desktop and mobile: a row of the band above the prompt, its icon 
     const icon = await ui.find({ type: 'Svg' })
     expect(icon?.props.alt).toBe('Pull request, open')
     expect(String(icon?.props.source)).toContain('fill="#1f883d"')
-    expect((await ui.find({ type: 'Link' }))?.props.href).toBe(PR)
+    const link = await ui.find({ type: 'Link' })
+    expect(link?.props.href).toBe(PR)
+    // The title opens the pull request too, not the number alone.
+    expect(link?.text).toContain(`#97 ${TITLE}`)
     // One Text for the whole row, so the number and the title share a line.
     const texts = await ui.findAll({ type: 'Text' })
     expect(texts.map(text => text.props.wrap)).toEqual(['truncate-end'])
