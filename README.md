@@ -311,9 +311,9 @@ its own link: at most five, then `+N`. GitHub is read with `gh`, GitLab with
   modes, the branch's title cut to 40 columns and the others as their number
   alone, with no title. The terminal draws no icon: the number takes the
   state's colour.
-- **Claude Code Desktop and VS Code:** the band above the prompt, a row for
-  each pull or merge request with its icon and title, since the prompt's
-  footer has no place for them there.
+- **Claude Code Desktop, VS Code and the Claude mobile app:** the band above
+  the prompt, a row for each pull or merge request with its icon and title,
+  since the right of the prompt's footer has no place for them there.
 
 ### How it finds it
 
@@ -395,8 +395,9 @@ only the `claude plugin` command from the shell; do not edit anything under
     `/plugin` that auto-update is on for `claude-mods`, and ask me to type
     `/reload-plugins` in this session: you cannot type that command yourself.
     Once I have, a branch with a pull request shows its number and title: in
-    Claude Code Desktop and VS Code, with its icon, in the band above the
-    prompt; in the terminal, with no icon, at the right of the prompt's footer.
+    Claude Code Desktop, VS Code and the Claude mobile app, with its icon, in
+    the band above the prompt; in the terminal, with no icon, at the right of
+    the prompt's footer.
 ```
 
 </details>

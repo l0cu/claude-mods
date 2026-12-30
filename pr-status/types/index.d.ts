@@ -21,8 +21,8 @@ declare module 'claude-code' {
     'pr-status': {
       // The pull or merge request of the session's branch.
       pr: Shaped<PullRequest | null>
-      // The user's other open and draft pull requests in the folder's
-      // repository on GitHub, as `gh pr list` lists them.
+      // The user's other open and draft pull or merge requests in the folder's
+      // repository, as `gh pr list` or `glab mr list` lists them.
       others: Shaped<PullRequest[]>
     }
   }

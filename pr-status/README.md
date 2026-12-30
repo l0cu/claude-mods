@@ -29,11 +29,12 @@ the rest.
   colour. The branch's title is cut to 40 columns (a wide letter or an emoji
   takes two), an ellipsis last, so the modes keep their place; your other
   ones follow as their number alone (`#97 <title>  #98  #99`).
-- **Claude Code Desktop and VS Code:** the band above the prompt, a row for
-  each pull or merge request, the branch's first, each with its icon and its
-  title cut at the row's end. VS Code gives plugins no place in the prompt's
-  footer, and Desktop's keeps only a short text of what a plugin draws there,
-  without the icon or the link.
+- **Claude Code Desktop, VS Code and the Claude mobile app:** the band above
+  the prompt, a row for each pull or merge request, the branch's first, each
+  with its icon and its title cut at the row's end. VS Code and the mobile app
+  do not give plugins the place at the right of the prompt's footer, and
+  Desktop's keeps only a short text of what a plugin draws there, without the
+  icon or the link.
 
 ## How it finds it
 
