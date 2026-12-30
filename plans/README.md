@@ -58,3 +58,4 @@ One line per plan, by issue number:
 - [#37](37-fix-pr-status-merged-on-switch.md) · fix(pr-status): la pull request fusionada es queda dos segons encara que el plugin no sabés que s'havia fusionat
 - [#41](41-fix-pr-status-desktop-band.md) · fix(pr-status): a Claude Code Desktop, la pull request es veu a la banda de sobre del quadre de text
 - [#42](42-feat-pr-status-mobile-band.md) · feat(pr-status): la pull request també es veu a l'app del mòbil
+- [#45](45-fix-pr-status-desktop-align.md) · fix(pr-status): a Claude Code Desktop, el número de la pull request queda més avall que el títol

@@ -51,12 +51,22 @@ test('VS Code, desktop and mobile: a row of the band above the prompt, its icon 
     const icon = await ui.find({ type: 'Svg' })
     expect(icon?.props.alt).toBe('Pull request, open')
     expect(String(icon?.props.source)).toContain('fill="#1f883d"')
-    expect((await ui.find({ type: 'Link' }))?.props.href).toBe(PR)
-    expect((await ui.find({ type: 'Text', text: '#97' }))?.text).toBe('#97')
-    const title = await ui.find({ type: 'Text', text: TITLE })
-    expect(title?.text).toBe(` ${TITLE}`)
-    expect(title?.props.wrap).toBe('truncate-end')
+    const link = await ui.find({ type: 'Link' })
+    expect(link?.props.href).toBe(PR)
+    // The title opens the pull request too, not the number alone.
+    expect(link?.text).toContain(`#97 ${TITLE}`)
+    // One Text for the whole row, so the number and the title share a line.
+    const texts = await ui.findAll({ type: 'Text' })
+    expect(texts.map(text => text.props.wrap)).toEqual(['truncate-end'])
+    // The icon's row never wraps, or VS Code moves a long title below the icon.
+    const boxes = await ui.findAll({ type: 'Box' })
+    expect(boxes.map(box => [box.props.flexDirection, box.props.flexWrap])).toEqual([
+      ['column', undefined],
+      ['row', 'nowrap'],
+    ])
     await ui.unmount()
+
+    expect((await drawn($, { ...BAND, surface })).texts).toEqual([`#97 ${TITLE}`])
   }
 })
 
@@ -182,10 +192,7 @@ test('with no title, the number alone', async ($, on) => {
     ['mobile', BAND],
     ['terminal', FOOTER([])],
   ] as const) {
-    const ui = await $.ui.mount({ ...site, surface })
-    const texts = await ui.findAll({ type: 'Text' })
-    expect(texts.map(t => t.text)).toEqual(['#97'])
-    await ui.unmount()
+    expect((await drawn($, { ...site, surface })).texts).toEqual(['#97'])
   }
 })
 
@@ -266,12 +273,15 @@ async function startWith($: Engine, on: On, others: number[], hasOwn = true) {
 const pull = (number: number) => `https://github.com/l0cu/claude-mods/pull/${number}`
 
 // What a mounted site draws: where each link goes, what each icon says, and
-// each text with its colour.
+// each text with its colour. The test's text of a Text counts the address of a
+// link inside it, which no surface draws there: it is left out.
 async function drawn($: Engine, site: Parameters<Engine['ui']['mount']>[0]) {
   const ui = await $.ui.mount(site)
   const links = (await ui.findAll({ type: 'Link' })).map(link => String(link.props.href))
   const icons = (await ui.findAll({ type: 'Svg' })).map(icon => String(icon.props.alt))
-  const texts = (await ui.findAll({ type: 'Text' })).map(text => text.text)
+  const texts = (await ui.findAll({ type: 'Text' })).map(text =>
+    links.reduce((shown, href) => shown.replace(href, ''), text.text),
+  )
   const colors = (await ui.findAll({ type: 'Text' })).map(text => text.props.color)
   await ui.unmount()
 
@@ -298,7 +308,7 @@ test('VS Code, desktop and mobile: a row of the band for each pull request, each
     const band = await drawn($, { ...BAND, surface })
     expect(band.links).toEqual([PR, pull(98), pull(99)])
     expect(band.icons).toEqual(['Pull request, open', 'Pull request, open', 'Pull request, draft'])
-    expect(band.texts).toEqual(['#97', ` ${TITLE}`, '#98', ' pull request 98', '#99', ' pull request 99'])
+    expect(band.texts).toEqual([`#97 ${TITLE}`, '#98 pull request 98', '#99 pull request 99'])
   }
 })
 
@@ -312,7 +322,7 @@ test('with no pull request on the branch, the others alone', async ($, on) => {
   for (const surface of BAND_SURFACES) {
     const band = await drawn($, { ...BAND, surface })
     expect(band.links).toEqual([pull(98)])
-    expect(band.texts).toEqual(['#98', ' pull request 98'])
+    expect(band.texts).toEqual(['#98 pull request 98'])
   }
 })
 
@@ -374,6 +384,6 @@ test('GitLab: the branch\'s merge request with its title, then the others as !nu
     const band = await drawn($, { ...BAND, surface })
     expect(band.links).toEqual([mr(12), mr(13), mr(14)])
     expect(band.icons).toEqual(['Merge request, open', 'Merge request, open', 'Merge request, draft'])
-    expect(band.texts).toEqual(['!12', ' merge request 12', '!13', ' merge request 13', '!14', ' merge request 14'])
+    expect(band.texts).toEqual(['!12 merge request 12', '!13 merge request 13', '!14 merge request 14'])
   }
 })
